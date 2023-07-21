@@ -1,0 +1,587 @@
+html {
+    font-family: sans-serif;
+}
+
+body {
+    color: #777;
+}
+
+/* purecss buttons */
+/* ------------------------------------------ */
+button {
+    /* Structure */
+    display: inline-block;
+    line-height: normal;
+    white-space: nowrap;
+    vertical-align: middle;
+    text-align: center;
+    cursor: pointer;
+    -webkit-user-drag: none;
+    -webkit-user-select: none;
+    user-select: none;
+    box-sizing: border-box;
+}
+
+/* Firefox: Get rid of the inner focus border */
+button::-moz-focus-inner {
+    padding: 0;
+    border: 0;
+}
+
+button {
+    font-family: inherit;
+    font-size: 100%;
+    padding: 0.5em 1em;
+    color: rgba(0, 0, 0, 0.80);
+    border: none rgba(0, 0, 0, 0);
+    background-color: #E6E6E6;
+    text-decoration: none;
+    border-radius: 2px;
+}
+
+button:hover,
+button:focus {
+    background-image: linear-gradient(transparent, rgba(0,0,0, 0.05) 40%, rgba(0,0,0, 0.10));
+}
+button:focus {
+    outline: 0;
+}
+button:active {
+    box-shadow: 0 0 0 1px rgba(0,0,0, 0.15) inset, 0 0 6px rgba(0,0,0, 0.20) inset;
+    border-color: #000;
+}
+
+button:disabled {
+    border: none;
+    background-image: none;
+    opacity: 0.40;
+    cursor: not-allowed;
+    box-shadow: none;
+    pointer-events: none;
+}
+
+/* Extra button styling */
+.btn-orange,
+.btn-blue,
+.btn-red {
+    color: white;
+    border-radius: 4px;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
+}
+.btn-orange {
+    background: #FD8008;
+}
+.btn-red {
+    background: #FC0107;
+}
+.btn-blue {
+    background: #66CCFF;
+}
+.btn-group {
+    margin-left: 10px;
+    margin-top: 30px;
+}
+.btn-popup {
+    margin-left: 20px;
+    margin-bottom: 10px;
+}
+.btn-popup>button:not(:last-child),
+.btn-group>button:not(:last-child) {  
+    margin-right: 20px;
+}
+/* purecss form aligned */
+/* ------------------------------------------ */
+form input,
+form textarea,
+form select,
+.msg-inline {
+    display: inline-block;
+    vertical-align: middle;
+}
+form textarea {
+    vertical-align: top;
+}
+form .ctrl-group {
+    margin-bottom: 0.5em;
+}
+form .ctrl-group label {
+    text-align: right;
+    display: inline-block;
+    vertical-align: middle;
+    width: 10em;
+    margin: 0 1em 0 0;
+}
+form .ctrl {
+    margin: 1.5em 0 0 11em;
+}
+
+/* Inline help for forms */
+.msg-inline {
+    display: inline-block;
+    padding-left: 0.3em;
+    color: #666;
+    vertical-align: middle;
+    font-size: 0.875em;
+}
+
+/* Block help for forms */
+.msg-warn,
+.msg-help,
+.msg {
+    display: block;
+    color: #666;
+    font-size: 0.875em;
+}
+
+/* Warning message red */
+.msg-warn {
+    text-align: center;
+    color: red;
+}
+
+/* Helper message blue */
+.msg-help {
+    text-align: center;
+    color: blue;
+}
+
+@media only screen and (max-width : 480px) {
+    form .ctrl-group label {
+        margin-bottom: 0.3em;
+        text-align: left;
+        display: block;
+        width: 100%;
+    }
+
+    form .ctrl {
+        margin: 1.5em 0 0 0;
+    }
+
+    .msg-inline,
+    .msg {
+        display: block;
+        font-size: 0.75em;
+        /* Increased bottom padding to make it group with its related input element. */
+        padding: 0.2em 0 0.8em;
+    }    
+}
+
+/* Extra form styling */
+fieldset, legend {
+    border: 2px solid #0F80FF;
+    border-radius: 10px;
+}
+fieldset {
+    margin-top: 5px;
+    margin-bottom: 5px;
+}
+legend {
+    background-color: #0F80FF;
+    color: white;
+    padding: 3px 6px;
+}
+
+/* purecss menu */
+/* ------------------------------------------ */
+.menu {
+    box-sizing: border-box;
+}
+
+.menu-list,
+.menu-item {
+    position: relative;
+}
+
+.menu-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.menu-item {
+    padding: 0;
+    margin: 0;
+    height: 100%;
+}
+
+.menu-link,
+.menu-heading {
+    display: block;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+/* Tabs status page */
+/* ------------------------------------------ */
+.tabs {
+    width: 100%;
+}
+
+.tabs ul.tab-list {
+    list-style-type: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: #0F80FF;
+}
+
+.tabs li.tab-item {
+    display: inline-block;
+}
+
+.tabs li.tab-item a {
+    display: block;
+    color: white;
+    text-align: center;
+    padding: 14px 16px;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.tabs li.tab-item a:hover {
+    background-image: linear-gradient(transparent, rgba(0,0,0, 0.05) 40%, rgba(0,0,0, 0.10));
+}
+
+.tabs li.tab-item > a[class*="router-link-active"] {
+    color: #191818;
+}
+
+/* Responsive menu */
+/* Add transition to containers so they can push in and out. */
+#layout,
+#menu,
+#menuLink {
+    -webkit-transition: all 0.2s ease-out;
+    -moz-transition: all 0.2s ease-out;
+    -ms-transition: all 0.2s ease-out;
+    -o-transition: all 0.2s ease-out;
+    transition: all 0.2s ease-out;
+}
+/* This is the parent `<div>` that contains the menu and the content area. */
+#layout {
+    position: relative;
+    left: 0;
+    padding-left: 0;
+}
+#layout.active #menu {
+    left: 150px;
+    width: 150px;
+}
+#layout.active #menuLink {
+    left: 150px;
+}
+/*
+The `#menu` `<div>` is the parent `<div>` that contains the `.pure-menu` that
+appears on the left side of the page.
+*/
+#menu {
+    margin-left: -150px; /* "#menu" width */
+    width: 150px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100; /* so the menu or its navicon stays above all content */
+    background: #191818;
+    overflow-y: auto;
+}
+/* All anchors inside the menu should be styled like this. */
+#menu a {
+    color: #999;
+    border: none;
+    padding: 0.6em 0 0.6em 0.6em;
+}
+/* Remove all background/borders, since we are applying them to #menu. */
+#menu .menu,
+#menu .menu ul {
+    border: none;
+    background: transparent;
+}
+/* Add that light border to separate items into groups. */
+#menu .menu ul,
+#menu .menu .item-divided {
+    border-top: 2px solid #333;
+}
+/* Change color of the anchor links on hover/focus. */
+#menu .menu li a:hover,
+#menu .menu li a:focus {
+    background: #333;
+}
+/* This styles the selected menu item `<li>`. */
+#menu .menu-heading {
+    background: #0F80FF;
+}
+/* This styles a link within a selected menu item `<li>`. */
+#menu .menu-selected a {
+    color: #fff;
+}
+/* This styles the menu heading. */
+#menu .menu-heading {
+    font-size: 110%;
+    color: #fff;
+    margin: 0;
+}
+/* This for language select tag */
+#menu .menu select {
+    margin: 10px;
+    width: 100px;
+    height: 30px;
+    color: #fff;
+    background: #0F80FF;
+}
+/* An extra for logout button */
+#menu .menu button {
+    margin: 10px;
+    width: 100px;
+    background: #0F80FF;
+    color: white;
+    border-radius: 4px;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
+}
+
+/* -- Dynamic Button For Responsive Menu -------------------------------------*/
+
+/*
+The button to open/close the Menu is custom-made and not part of Pure. Here's
+how it works:
+*/
+
+/* .menu-link` represents the responsive menu toggle that shows/hides on small screens. */
+#menuLink {
+    position: fixed;
+    display: block; /* show this only on small screens */
+    top: 0;
+    left: 0; /* "#menu width" */
+    background: #000;
+    background: rgba(0,0,0,0.7);
+    font-size: 8px; /* change this value to increase/decrease button size */
+    z-index: 10;
+    width: 2em;
+    height: auto;
+    padding: 2.1em 1.6em;
+}
+#menuLink:hover,
+#menuLink:focus {
+    background: #000;
+}
+#menuLink span {
+    position: relative;
+    display: block;
+}
+#menuLink span,
+#menuLink span:before,
+#menuLink span:after {
+    background-color: #fff;
+    pointer-events: none;
+    width: 100%;
+    height: 0.2em;
+}
+#menuLink span:before,
+#menuLink span:after {
+    position: absolute;
+    margin-top: -0.6em;
+    content: " ";
+}
+#menuLink span:after {
+    margin-top: 0.6em;
+}
+
+/* -- Responsive Styles (Media Queries) ------------------------------------- */
+/* Hides the menu at `48em`, but modify this based on your app's needs. */
+@media (min-width: 48em) {
+    .header,
+    .content {
+        padding-left: 2em;
+        padding-right: 2em;
+    }
+#layout {
+    padding-left: 150px; /* left col width "#menu" */
+    left: 0;
+}
+#menu {
+    left: 150px;
+}
+#menuLink {
+    position: fixed;
+    left: 150px;
+    display: none;
+}
+#layout.active #menuLink {
+    left: 150px;
+}
+}
+@media (max-width: 48em) {
+    /* Only apply this when the window is small. Otherwise, the following
+    case results in extra padding on the left:
+        * Make the window small.
+        * Tap the menu to trigger the active state.
+        * Make the window large again.
+    */
+  #layout.active {
+    position: relative;
+    left: 150px;
+    }
+}
+
+/* Custom Table */
+/* ------------------------------------------ */
+table {
+    border: 2px solid #0F80FF;
+    border-radius: 10px;
+    border-spacing: 0;
+    overflow: hidden;
+}
+
+table td,
+table th {
+    border-bottom: 2px solid #0F80FF;
+    padding: 10px;
+}
+
+table tr:last-child>td {
+    border-bottom: none;
+}
+
+table thead {
+    background-color: #0F80FF;
+    color: white;
+    text-align: left;
+    vertical-align: bottom;
+}
+
+/* My contents layout */
+/* ------------------------------------------ */
+.content {
+    margin: 0 auto;
+    padding: 0 2em;
+    max-width: 800px;
+    margin-bottom: 50px;
+    line-height: 1.6em;
+}
+.header {
+    margin: 0;
+    color: #333;
+    text-align: center;
+    padding: 2.5em 2em 0;
+    border-bottom: 1px solid #eee;
+}
+.header h1 {
+    margin: 0.2em 0;
+    font-size: 3em;
+    font-weight: 300;
+}
+.header h2 {
+    font-weight: 300;
+    color: #ccc;
+    padding: 0;
+    margin-top: 0;
+}
+
+/* progress bar force color */
+progress {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    border: none;
+    color: #0F80FF;
+    background-color: #777;
+    width: 200px;
+    height: 15px;
+    border-radius: 20px;
+}
+progress::-moz-progress-bar {
+    background-color: #0F80FF;
+    border-radius: 20px;
+}
+progress::-webkit-progress-value {
+    background-color: #0F80FF;
+    border-radius: 20px;
+}
+
+
+/* Modal styling */
+/* ------------------------------------------ */
+
+/* The Modal (background) */
+.modal {
+    display: block;
+    position: fixed; /* Stay in place */
+    z-index: 200; /* Sit on top */
+    padding-top: 100px; /* Location of the box */
+    left: 0;
+    top: 0;
+    width: 100%; /* Full width */
+    height: 80vh; /* Full height */
+    overflow: auto; /* Enable scroll if needed */
+    background-color: rgb(0,0,0); /* Fallback color */
+    background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
+}
+
+/* Modal Content */
+.modal-content {
+    position: relative;
+    background-color: #fefefe;
+    margin: auto;
+    padding: 0;
+    border: 1px solid #888;
+    width: 80%;
+    box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2),0 6px 20px 0 rgba(0,0,0,0.19);
+    overflow-y: initial !important;
+}
+
+/* VueJS Animation */
+.bounce-enter-active {
+  animation: bounce-in 0.5s;
+}
+.bounce-leave-active {
+  animation: bounce-in 0.5s reverse;
+}
+@keyframes bounce-in {
+  0% {
+    transform: scale(0);
+  }
+  50% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Popup Modal */
+.modal-header {
+    padding: 2px 16px;
+    background-color: #0F80FF;
+    color: white;
+}
+
+.modal-body {
+    padding: 10px 16px;
+}
+
+.modal-footer {
+    padding: 2px 16px;
+    background-color: white;
+    color: white;
+}
+
+/* Loader spinning */
+.loader {
+  border: 5px solid #f3f3f3;
+  border-radius: 50%;
+  border-top: 5px solid blue;
+  width: 15px;
+  height: 15px;
+  -webkit-animation: spin 2s linear infinite;
+  animation: spin 2s linear infinite;
+}
+
+@-webkit-keyframes spin {
+  0% { -webkit-transform: rotate(0deg); }
+  100% { -webkit-transform: rotate(360deg); }
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}

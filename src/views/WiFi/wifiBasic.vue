@@ -1,0 +1,231 @@
+<script setup lang="ts">
+  import { ref, reactive, watch, computed, onBeforeMount } from 'vue';
+  // @ts-ignore
+  import { useI18n } from 'vue-i18n';
+  import { WIFI_MODE, KEY_MGMT, inputValidate, strObj, INPUT_CHECK, SELECT } from '@/utils';
+  import { getSettings, RET, type apInfoClass } from '@/wnbCom';
+  import { wifiBasicSettingsData, wifiBasicSettings } from '@/assets/commonSettings.ts';
+  import { useFormDataStore, useDashboardStore } from '@/store';
+  import { isAuthenticated } from '@/router';
+  import { useRouter } from 'vue-router';
+  import msgPopupVue from '@/components/msgPopup.vue';
+  import WiFiScanPopupVue from '@/components/WiFiScanPopup.vue';
+  import saveApplyBtnVue from '@/components/saveApplyBtn.vue';
+
+  const { t } = useI18n({
+    inheritLocale: true,
+    useScope: 'local'
+  });
+  const { t: tg } = useI18n({
+    useScope: 'global'
+  });
+
+  const formDataStore = useFormDataStore();
+  const dashboardStore = useDashboardStore();
+  const router = useRouter();
+
+  const settingReactive = reactive({} as wifiBasicSettings);
+
+  const popAuthFail = ref<boolean>(false);
+  const popLoadFail = ref<boolean>(false);
+  const popWiFiScanner = ref<boolean>(false);
+  const inputOK = ref<boolean>(true);
+  const showInputErrMsg: strObj = reactive({
+    ssid: '',
+    rssid: '',
+    passwd: ''
+  });
+
+  onBeforeMount(async () => {
+    if ('wifiBasic' in formDataStore.dataStore) {
+      Object.assign(settingReactive, formDataStore.dataStore['wifiBasic']);
+    } else {
+      const resp = await getSettings(wifiBasicSettingsData, dashboardStore.authToken);
+      if (resp.state === RET.OK) {
+        Object.assign(formDataStore.dataStore, { wifiBasic: { ...resp.settings } });
+        Object.assign(settingReactive, resp.settings);
+      } else if (resp.state === RET.AUTH_FAIL) {
+        popAuthFail.value = true;
+        setTimeout(() => {
+          isAuthenticated.value = false;
+          router.push({ name: 'Login' });
+        }, 3000);
+      } else {
+        popLoadFail.value = true;
+      }
+    }
+  });
+
+  const ssid = computed({
+    get() {
+      return settingReactive.wifi_ssid;
+    },
+    set(newVal) {
+      settingReactive.wifi_ssid = newVal;
+      if (settingReactive.wifi_mode === WIFI_MODE.APSTA && settingReactive.wifi_r_ssid.length === 0) {
+        // No rssid value, use wifi_ssid + '_Ext'
+        settingReactive.wifi_r_ssid = newVal + '_Ext';
+      }
+    }
+  });
+
+  const apHide = computed({
+    get() {
+      if (settingReactive.wifi_ap_hide === SELECT.ENABLE)
+        return true;
+      else
+        return false;
+    },
+    set(newVal) {
+      if (newVal === true)
+        settingReactive.wifi_ap_hide = SELECT.ENABLE;
+      else
+        settingReactive.wifi_ap_hide = SELECT.DISABLE;
+    }
+  });
+
+  // check for any input err
+  watch(settingReactive, () => {
+    var errs = 0
+    switch (inputValidate.isSSID(settingReactive.wifi_ssid)) {
+    case INPUT_CHECK.OK:
+      showInputErrMsg.ssid = '';
+      break;
+    case INPUT_CHECK.EMPTY:
+      showInputErrMsg.ssid = tg('emptyInput');
+      errs++;
+      break;
+    case INPUT_CHECK.INVALID:
+      showInputErrMsg.ssid = tg('invalidInput');
+      errs++;
+      break;
+    }
+    switch (inputValidate.isPSK(settingReactive.wifi_passwd)) {
+    case INPUT_CHECK.OK:
+      showInputErrMsg.passwd = '';
+      break;
+    case INPUT_CHECK.EMPTY:
+      showInputErrMsg.passwd = tg('emptyInput');
+      errs++;
+      break;
+    case INPUT_CHECK.INVALID:
+      showInputErrMsg.passwd = tg('invalidInput');
+      errs++;
+      break;
+    }
+    if (settingReactive.wifi_mode === WIFI_MODE.APSTA) {
+      switch (inputValidate.isSSID(settingReactive.wifi_r_ssid)) {
+      case INPUT_CHECK.OK:
+        showInputErrMsg.rssid = '';
+        break;
+      case INPUT_CHECK.EMPTY:
+        showInputErrMsg.rssid = tg('emptyInput');
+        errs++;
+        break;
+      case INPUT_CHECK.INVALID:
+        showInputErrMsg.rssid = tg('invalidInput');
+        errs++;
+        break;
+      }
+      // sync r_keymgmt, r_passwd
+      settingReactive.wifi_r_keymgmt = settingReactive.wifi_keymgmt;
+      settingReactive.wifi_r_passwd = settingReactive.wifi_passwd;
+    }
+    if (errs > 0)
+      inputOK.value = false;
+    else
+      inputOK.value = true;
+  });
+
+  function scannerSelected(selected: apInfoClass) {
+    ssid.value = selected.ssid;
+    if (selected.encrypt === true) {
+      settingReactive.wifi_keymgmt = KEY_MGMT.PSK;
+      settingReactive.wifi_passwd = '';
+    }
+  }
+  
+</script>
+
+<template>
+  <div class="header">
+    <h1>{{t('header')}}</h1>
+  </div>
+  <div class="content">
+    <form>
+      <fieldset>
+        <legend>WiFi</legend>
+        <div class="ctrl-group">
+          <label for="mode">{{t('WiFiMode')}}</label>
+          <select id="mode" v-model="settingReactive.wifi_mode" @change="">
+            <option :value="WIFI_MODE.APSTA">{{tg('wifiModeAPSTA')}}</option>
+            <option :value="WIFI_MODE.AP">{{tg('wifiModeAP')}}</option>
+            <option :value="WIFI_MODE.STA">{{tg('wifiModeSTA')}}</option>
+          </select>
+        </div>
+        <div class="ctrl-group">
+          <label>{{t('WiFiScanner')}}</label>
+          <input type="button" :value="t('btnScanner')" @click="popWiFiScanner = true" />
+          <span class="msg-help" v-if="settingReactive.wifi_mode !== WIFI_MODE.AP">{{t('scannerHelpMsg')}}</span>
+        </div>
+        <div class="ctrl-group">
+          <label for="ssid">SSID</label>
+          <input type="text" id="ssid" v-model.trim="ssid" />
+          <label v-if="settingReactive.wifi_mode === WIFI_MODE.AP" for="hidessid">{{t('hideSSID')}}</label>
+          <input v-if="settingReactive.wifi_mode === WIFI_MODE.AP" type="checkbox" id="hidessid" value="1" v-model="apHide" />
+          <span class="msg-warn">{{showInputErrMsg.ssid}}</span>
+        </div>
+        <div class="ctrl-group" v-if="settingReactive.wifi_mode === WIFI_MODE.APSTA">
+          <label for="rssid">{{t('rssid')}}</label>
+          <input type="text" id="rssid" v-model.trim="settingReactive.wifi_r_ssid" />
+          <label for="hidessid">{{t('hideSSID')}}</label>
+          <input type="checkbox" id="hidessid" value="1" v-model="apHide" />
+          <span class="msg-warn">{{showInputErrMsg.rssid}}</span>
+        </div>
+        <div class="ctrl-group">
+          <label for="keymgmt">{{t('keymgmt')}}</label>
+          <select id="keymgmt" v-model="settingReactive.wifi_keymgmt">
+            <option :value="KEY_MGMT.PSK">WPA-PSK</option>
+            <option :value="KEY_MGMT.NONE">NONE</option>
+          </select>
+        </div>
+        <div class="ctrl-group" v-if="settingReactive.wifi_keymgmt === KEY_MGMT.PSK">
+          <label for="passphase">{{t('psk')}}</label>
+          <input type="text" v-model.trim="settingReactive.wifi_passwd" />
+          <span class="msg-warn">{{showInputErrMsg.passwd}}</span>
+        </div>
+      </fieldset>
+    </form>
+    <saveApplyBtnVue which-settings="wifiBasic" :setting-reactive="settingReactive" :input-checked="inputOK"></saveApplyBtnVue>
+  </div>
+  <WiFiScanPopupVue v-model:pop="popWiFiScanner" @selected="scannerSelected"></WiFiScanPopupVue>
+  <msgPopupVue v-model:pop="popAuthFail" mode="Alert">{{tg('authTMout')}}</msgPopupVue>
+  <msgPopupVue v-model:pop="popLoadFail" mode="Alert">{{tg('pageLoadErr')}}</msgPopupVue>
+</template>
+
+<i18n lang="json">
+  {
+    "enUS": {
+      "header": "Basic WiFi Settings",
+      "WiFiMode": "WiFi Mode",
+      "WiFiScanner": "WiFi Scanner",
+      "btnScanner": "Lanuch Scanner",
+      "scannerHelpMsg": "You can use WiFi Scanner to Select Access Point.",
+      "rssid": "Repeater SSID",
+      "keymgmt": "Encryption Mode",
+      "psk": "Passphase",
+      "hideSSID": "Hide SSID"
+    },
+    "zhCN": {
+      "header": "基础无线配置",
+      "WiFiMode": "WiFi模式",
+      "WiFiScanner": "热点扫描",
+      "btnScanner": "进入扫描",
+      "scannerHelpMsg": "您可以使用扫描模式选择要连接的热点.",
+      "rssid": "扩展器SSID",
+      "keymgmt": "加密模式",
+      "psk": "密码",
+      "hideSSID": "隐藏SSID"
+    }
+  }
+</i18n>

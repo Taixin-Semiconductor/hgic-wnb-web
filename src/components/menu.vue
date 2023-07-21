@@ -1,0 +1,117 @@
+<script setup lang="ts">
+  import { ref } from 'vue';
+  import { RouterLink } from 'vue-router';
+  import { isAuthenticated } from '@/router';
+  import { useRouter } from 'vue-router';
+  // @ts-ignore
+  import { useI18n } from 'vue-i18n';
+  import msgPopupVue from './msgPopup.vue';
+  import { Icon } from '@vicons/utils';
+  import{
+    SettingsEthernetOutlined,
+    WifiOutlined,
+    SettingsApplicationsOutlined,
+    UpgradeOutlined,
+    LogOutOutlined
+  } from '@vicons/material';
+
+  defineProps<{
+    menuToggle: boolean
+  }>()
+
+  const { t } = useI18n({
+    inheritLocale: true,
+    useScope: 'local'
+  });
+  const { locale } = useI18n({
+    useScope: 'global'
+  });
+
+  const router = useRouter();
+  const popConfirmLogout = ref<boolean>(false);
+
+  function logout() {
+    isAuthenticated.value = false;
+    router.push({ name: 'Login' });
+    localStorage.clear();
+  }
+
+</script>
+
+<template>
+  <div id="menu" :class="{ active: menuToggle }">
+    <div class="menu">
+      <RouterLink class="menu-heading" :to="{ name: 'statusOverview' }">{{t('Status')}}</RouterLink>
+      <ul class="menu-list">
+        <li class="menu-item item-divided">
+          <RouterLink class="menu-link" :to="{ name: 'LAN' }">
+            <Icon><SettingsEthernetOutlined /></Icon>
+            {{t('LAN')}}
+          </RouterLink>
+        </li>
+        <li class="menu-item item-divided">
+          <RouterLink class="menu-link" :to="{ name: 'WiFiBasic' }">
+            <Icon><WifiOutlined /></Icon>
+            {{t('WiFiBasic')}}
+          </RouterLink>
+        </li>
+        <li class="menu-item">
+          <RouterLink class="menu-link" :to="{ name: 'WiFiAdvanced'}">
+            <Icon><WifiOutlined /></Icon>
+            {{t('WiFiAdvanced')}}
+          </RouterLink>
+        </li>
+        <li class="menu-item item-divided">
+          <RouterLink class="menu-link" :to="{ name: 'DeviceManagement' }">
+            <Icon><SettingsApplicationsOutlined /></Icon>
+            {{t('DeviceManagement')}}
+          </RouterLink>
+        </li>
+        <li class="menu-item">
+          <RouterLink class="menu-link" :to="{ name: 'DeviceUpgrade' }">
+            <Icon><UpgradeOutlined /></Icon>
+            {{t('DeviceUpgrade')}}
+          </RouterLink>
+        </li>
+        <li class="menu-item item-divided">
+          <select v-model="locale">
+            <option value="enUS">English</option>
+            <option value="zhCN">中文</option>
+          </select>
+        </li>
+        <li class="menu-item item-divided">
+          <button @click="popConfirmLogout = true">
+            <Icon><LogOutOutlined /></Icon>
+            {{t('Logout')}}
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+  <msgPopupVue mode="Confirm" v-model:pop="popConfirmLogout" @confirm-click="logout">{{t('confirmLogout')}}</msgPopupVue>
+</template>
+
+<i18n lang="json">
+  {
+    "enUS": {
+      "Status": "Status",
+      "LAN": "LAN",
+      "WiFiBasic": "WiFi",
+      "WiFiAdvanced": "Advanced",
+      "DeviceManagement": "Management",
+      "DeviceUpgrade": "Upgrade",
+      "Logout": "Logout",
+      "confirmLogout": "Are you sure to logout??"
+    },
+    "zhCN": {
+      "Status": "状态",
+      "LAN": "网络配置",
+      "WiFiBasic": "WiFi",
+      "WiFiAdvanced": "高级配置",
+      "DeviceManagement": "设备管理",
+      "DeviceUpgrade": "设备升级",
+      "Logout": "登出",
+      "confirmLogout": "您确认要登出么??"
+    }
+  }
+</i18n>

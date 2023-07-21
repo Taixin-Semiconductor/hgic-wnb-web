@@ -1,0 +1,289 @@
+<script setup lang="ts">
+  import { ref, reactive, watch, computed, onBeforeMount } from 'vue';
+  // @ts-ignore
+  import { useI18n } from 'vue-i18n';
+  import { inputValidate, strObj, INPUT_CHECK, SELECT } from '@/utils';
+  import { getSettings, RET } from '@/wnbCom';
+  import { lanSettingsData, lanSettings } from '@/assets/commonSettings.ts';
+  import { useDashboardStore, useFormDataStore } from '@/store';
+  import { isAuthenticated } from '@/router';
+  import { useRouter } from 'vue-router';
+  import msgPopupVue from '@/components/msgPopup.vue';
+  import saveApplyBtnVue from '@/components/saveApplyBtn.vue';
+
+  const { t } = useI18n({
+    inheritLocale: true,
+    useScope: 'local'
+  });
+  const { t: tg } = useI18n({
+    useScope: 'global'
+  });
+
+  const dashboardStore = useDashboardStore();
+  const formDataStore = useFormDataStore();
+  const router = useRouter();
+
+  const settingReactive = reactive({} as lanSettings);
+
+  const popAuthFail = ref<boolean>(false);
+  const popLoadFail = ref<boolean>(false);
+  const inputOK = ref<boolean>(true);
+  const showInputErrMsg: strObj = reactive({
+    ipaddr: '',
+    netmask: '',
+    gwip: '',
+    startip: '',
+    endip: '',
+    dns1: '',
+    dns2: ''
+  });
+
+  onBeforeMount(async () => {
+    if ('lan' in formDataStore.dataStore) {
+      Object.assign(settingReactive, formDataStore.dataStore['lan']);
+    } else {
+      const resp = await getSettings(lanSettingsData, dashboardStore.authToken);
+      if (resp.state === RET.OK) {
+        Object.assign(formDataStore.dataStore, { lan: { ...resp.settings } });
+        Object.assign(settingReactive, resp.settings);
+      } else if (resp.state === RET.AUTH_FAIL) {
+        popAuthFail.value = true;
+        setTimeout(() => {
+          isAuthenticated.value = false;
+          router.push({ name: 'Login' });
+        }, 3000);
+      } else {
+        popLoadFail.value = true;
+      }
+    }
+  });
+
+  const leaseTime = computed({
+    get() {
+      return parseInt(settingReactive.dhcp_lease_time);
+    },
+    set(newVal) {
+      settingReactive.dhcp_lease_time = newVal.toString();
+    }
+  });
+
+  watch(settingReactive, () => {
+    var errs = 0;
+    switch (inputValidate.isPrivateIpv4(settingReactive.ipaddr)) {
+    case INPUT_CHECK.OK:
+      showInputErrMsg.ipaddr = '';
+      break;
+    case INPUT_CHECK.EMPTY:
+      showInputErrMsg.ipaddr = tg('emptyInput');
+      errs++;
+      break;
+    case INPUT_CHECK.INVALID:
+      showInputErrMsg.ipaddr = tg('invalidInput');
+      errs++;
+      break;
+    }
+    switch (inputValidate.isNetmask(settingReactive.netmask)) {
+    case INPUT_CHECK.OK:
+      showInputErrMsg.netmask = '';
+      break;
+    case INPUT_CHECK.EMPTY:
+      showInputErrMsg.netmask = tg('emptyInput');
+      errs++;
+      break;
+    case INPUT_CHECK.INVALID:
+      showInputErrMsg.netmask = tg('invalidInput');
+      errs++;
+      break;
+    }
+    switch (inputValidate.isPrivateIpv4(settingReactive.gw_ip)) {
+    case INPUT_CHECK.OK:
+      showInputErrMsg.gwip = '';
+      break;
+    case INPUT_CHECK.EMPTY:
+      showInputErrMsg.gwip = tg('emptyInput');
+      errs++;
+      break;
+    case INPUT_CHECK.INVALID:
+      showInputErrMsg.gwip = tg('invalidInput');
+      errs++;
+      break;
+    }
+    switch (inputValidate.isPrivateIpv4(settingReactive.dhcp_startip)) {
+    case INPUT_CHECK.OK:
+      showInputErrMsg.startip = '';
+      break;
+    case INPUT_CHECK.EMPTY:
+      showInputErrMsg.startip = tg('emptyInput');
+      errs++;
+      break;
+    case INPUT_CHECK.INVALID:
+      showInputErrMsg.startip = tg('invalidInput');
+      errs++;
+      break;
+    }
+    switch (inputValidate.isPrivateIpv4(settingReactive.dhcp_endip)) {
+    case INPUT_CHECK.OK:
+      showInputErrMsg.endip = '';
+      break;
+    case INPUT_CHECK.EMPTY:
+      showInputErrMsg.endip = tg('emptyInput');
+      errs++;
+      break;
+    case INPUT_CHECK.INVALID:
+      showInputErrMsg.endip = tg('invalidInput');
+      errs++;
+      break;
+    }
+    switch (inputValidate.isIpv4(settingReactive.dhcp_dns1)) {
+    case INPUT_CHECK.OK:
+      showInputErrMsg.dns1 = '';
+      break;
+    case INPUT_CHECK.EMPTY:
+      showInputErrMsg.dns1 = tg('emptyInput');
+      errs++;
+      break;
+    case INPUT_CHECK.INVALID:
+      showInputErrMsg.dns1 = tg('invalidInput');
+      errs++;
+      break;
+    }
+    switch (inputValidate.isIpv4(settingReactive.dhcp_dns2)) {
+    case INPUT_CHECK.OK:
+      showInputErrMsg.dns2 = '';
+      break;
+    case INPUT_CHECK.EMPTY:
+      showInputErrMsg.dns2 = tg('emptyInput');
+      errs++;
+      break;
+    case INPUT_CHECK.INVALID:
+      showInputErrMsg.dns2 = tg('invalidInput');
+      errs++;
+      break;
+    }
+    if (errs > 0)
+      inputOK.value = false;
+    else
+      inputOK.value = true;
+  });
+
+  const showDHCPD = computed(() => {
+    if (dashboardStore.dhcpdEn && settingReactive.dhcpc_en === SELECT.DISABLE)
+      return true;
+    else
+      return false;
+  });
+
+</script>
+
+<template>
+  <div class="header">
+    <h1>{{t('header')}}</h1>
+  </div>
+  <div class="content">
+    <form>
+      <fieldset>
+        <legend>{{t('ip')}}</legend>
+        <div class="ctrl-group">
+          <label for="dhcpClient">{{t('ipMode')}}</label>
+          <select id="dhcpClient" v-model="settingReactive.dhcpc_en">
+            <option :value="SELECT.DISABLE">{{t('static')}}</option>
+            <option :value="SELECT.ENABLE">DHCP</option>
+          </select>
+        </div>
+        <div v-if="settingReactive.dhcpc_en === SELECT.DISABLE">
+          <div class="ctrl-group">
+            <label for="ipaddr">{{t('ipaddr')}}</label>
+            <input type="text" id="ipaddr" v-model.trim="settingReactive.ipaddr" />
+            <span class="msg-warn">{{showInputErrMsg.ipaddr}}</span>
+          </div>
+          <div class="ctrl-group">
+            <label for="netmask">{{t('netmask')}}</label>
+            <input type="text" id="netmask" v-model.trim="settingReactive.netmask" />
+            <span class="msg-warn">{{showInputErrMsg.netmask}}</span>
+          </div>
+          <div class="ctrl-group">
+            <label for="gwip">{{t('gwip')}}</label>
+            <input type="text" id="gwip" v-model.trim="settingReactive.gw_ip" />
+            <span class="msg-warn">{{showInputErrMsg.gwip}}</span>
+          </div>
+        </div>
+      </fieldset>
+      <fieldset v-if="settingReactive.dhcpc_en === SELECT.DISABLE && showDHCPD">
+        <legend>{{t('dhcpd')}}</legend>
+        <div class="ctrl-group">
+          <label for="dhcpServer">{{t('server')}}</label>
+          <select id="dhcpServer" v-model="settingReactive.dhcpd_en">
+            <option :value="SELECT.ENABLE">{{tg('enable')}}</option>
+            <option :value="SELECT.DISABLE">{{tg('disable')}}</option>
+          </select>
+        </div>
+        <div v-if="settingReactive.dhcpd_en === SELECT.ENABLE">
+          <div class="ctrl-group">
+            <label for="dhcpStartIP">{{t('dhcpStart')}}</label>
+            <input type="text" id="dhcpStartIP" v-model.trim="settingReactive.dhcp_startip" />
+            <span class="msg-warn">{{showInputErrMsg.startip}}</span>
+          </div>
+          <div class="ctrl-group">
+            <label for="dhcpStopIP">{{t('dhcpEnd')}}</label>
+            <input type="text" id="dhcpStartIP" v-model.trim="settingReactive.dhcp_endip" />
+            <span class="msg-warn">{{showInputErrMsg.endip}}</span>
+          </div>
+          <div class="ctrl-group">
+            <label for="dhcpLeaseTime">{{t('leaseTime')}}</label>
+            <input type="number" id="dhcpLeaseTime" v-model="leaseTime" />
+          </div>
+          <div class="ctrl-group">
+            <label for="dns1">{{t('dns1')}}</label>
+            <input type="text" id="dns1" v-model.trim="settingReactive.dhcp_dns1" />
+            <span class="msg-warn">{{showInputErrMsg.dns1}}</span>
+          </div>
+          <div class="ctrl-group">
+            <label for="dns2">{{t('dns2')}}</label>
+            <input type="text" id="dns2" v-model.trim="settingReactive.dhcp_dns2" />
+            <span class="msg-warn">{{showInputErrMsg.dns2}}</span>
+          </div>
+        </div>
+      </fieldset>
+    </form>
+    <saveApplyBtnVue which-settings="lan" :setting-reactive="settingReactive" :input-checked="inputOK"></saveApplyBtnVue>
+  </div>
+  <msgPopupVue v-model:pop="popAuthFail" mode="Alert">{{tg('authTMout')}}</msgPopupVue>
+  <msgPopupVue v-model:pop="popLoadFail" mode="Alert">{{tg('pageLoadErr')}}</msgPopupVue>
+</template>
+
+<i18n lang="json">
+  {
+    "enUS": {
+      "header": "Local Network Configuration",
+      "ip": "Device IP",
+      "ipMode": "Device IP Mode",
+      "static": "Static",
+      "ipaddr": "IP Address",
+      "netmask": "Sub Netmask",
+      "gwip": "Gateway IP",
+      "dhcpd": "DHCP Server",
+      "server": "Server",
+      "dhcpStart": "DHCP Start Address",
+      "dhcpEnd": "DHCP Stop Address",
+      "leaseTime": "DHCP lease time",
+      "dns1": "DNS1",
+      "dns2": "DNS2"
+    },
+    "zhCN": {
+      "header": "本地网络配置",
+      "ip": "设备IP地址",
+      "ipMode": "IP模式",
+      "static": "静态",
+      "ipaddr": "IP地址",
+      "netmask": "子网掩码",
+      "gwip": "网关IP",
+      "dhcpd": "DHCP服务器",
+      "server": "服务器",
+      "dhcpStart": "DHCP起始地址",
+      "dhcpEnd": "DHCP停止地址",
+      "leaseTime": "DHCP租借时间",
+      "dns1": "DNS服务器1",
+      "dns2": "DNS服务器2"
+    }
+  }
+</i18n>
