@@ -24,7 +24,7 @@
   const dashboardStore = useDashboardStore();
   const router = useRouter();
 
-  const settingReactive = reactive({} as wifiBasicSettings);
+  const settingReactive = ref<wifiBasicSettings>({} as wifiBasicSettings);
 
   const popAuthFail = ref<boolean>(false);
   const popLoadFail = ref<boolean>(false);
@@ -36,20 +36,24 @@
     passwd: ''
   });
 
+  function logoutIn3s() {
+    setTimeout(() => {
+      isAuthenticated.value = false;
+      router.push({ name: 'Login' });
+    }, 3000)
+  }
+
   onBeforeMount(async () => {
     if ('wifiBasic' in formDataStore.dataStore) {
-      Object.assign(settingReactive, formDataStore.dataStore['wifiBasic']);
+      Object.assign(settingReactive.value, formDataStore.dataStore['wifiBasic']);
     } else {
       const resp = await getSettings(wifiBasicSettingsData, dashboardStore.authToken);
       if (resp.state === RET.OK) {
         Object.assign(formDataStore.dataStore, { wifiBasic: { ...resp.settings } });
-        Object.assign(settingReactive, resp.settings);
+        Object.assign(settingReactive.value, resp.settings);
       } else if (resp.state === RET.AUTH_FAIL) {
         popAuthFail.value = true;
-        setTimeout(() => {
-          isAuthenticated.value = false;
-          router.push({ name: 'Login' });
-        }, 3000);
+        logoutIn3s();
       } else {
         popLoadFail.value = true;
       }
@@ -58,36 +62,36 @@
 
   const ssid = computed({
     get() {
-      return settingReactive.wifi_ssid;
+      return settingReactive.value.wifi_ssid;
     },
     set(newVal) {
-      settingReactive.wifi_ssid = newVal;
-      if (settingReactive.wifi_mode === WIFI_MODE.APSTA && settingReactive.wifi_r_ssid.length === 0) {
+      settingReactive.value.wifi_ssid = newVal;
+      if (settingReactive.value.wifi_mode === WIFI_MODE.APSTA && settingReactive.value.wifi_r_ssid.length === 0) {
         // No rssid value, use wifi_ssid + '_Ext'
-        settingReactive.wifi_r_ssid = newVal + '_Ext';
+        settingReactive.value.wifi_r_ssid = newVal + '_Ext';
       }
     }
   });
 
   const apHide = computed({
     get() {
-      if (settingReactive.wifi_ap_hide === SELECT.ENABLE)
+      if (settingReactive.value.wifi_ap_hide === SELECT.ENABLE)
         return true;
       else
         return false;
     },
     set(newVal) {
       if (newVal === true)
-        settingReactive.wifi_ap_hide = SELECT.ENABLE;
+        settingReactive.value.wifi_ap_hide = SELECT.ENABLE;
       else
-        settingReactive.wifi_ap_hide = SELECT.DISABLE;
+        settingReactive.value.wifi_ap_hide = SELECT.DISABLE;
     }
   });
 
   // check for any input err
   watch(settingReactive, () => {
     var errs = 0
-    switch (inputValidate.isSSID(settingReactive.wifi_ssid)) {
+    switch (inputValidate.isSSID(settingReactive.value.wifi_ssid)) {
     case INPUT_CHECK.OK:
       showInputErrMsg.ssid = '';
       break;
@@ -100,7 +104,7 @@
       errs++;
       break;
     }
-    switch (inputValidate.isPSK(settingReactive.wifi_passwd)) {
+    switch (inputValidate.isPSK(settingReactive.value.wifi_passwd)) {
     case INPUT_CHECK.OK:
       showInputErrMsg.passwd = '';
       break;
@@ -113,8 +117,8 @@
       errs++;
       break;
     }
-    if (settingReactive.wifi_mode === WIFI_MODE.APSTA) {
-      switch (inputValidate.isSSID(settingReactive.wifi_r_ssid)) {
+    if (settingReactive.value.wifi_mode === WIFI_MODE.APSTA) {
+      switch (inputValidate.isSSID(settingReactive.value.wifi_r_ssid)) {
       case INPUT_CHECK.OK:
         showInputErrMsg.rssid = '';
         break;
@@ -128,8 +132,8 @@
         break;
       }
       // sync r_keymgmt, r_passwd
-      settingReactive.wifi_r_keymgmt = settingReactive.wifi_keymgmt;
-      settingReactive.wifi_r_passwd = settingReactive.wifi_passwd;
+      settingReactive.value.wifi_r_keymgmt = settingReactive.value.wifi_keymgmt;
+      settingReactive.value.wifi_r_passwd = settingReactive.value.wifi_passwd;
     }
     if (errs > 0)
       inputOK.value = false;
@@ -140,8 +144,8 @@
   function scannerSelected(selected: apInfoClass) {
     ssid.value = selected.ssid;
     if (selected.encrypt === true) {
-      settingReactive.wifi_keymgmt = KEY_MGMT.PSK;
-      settingReactive.wifi_passwd = '';
+      settingReactive.value.wifi_keymgmt = KEY_MGMT.PSK;
+      settingReactive.value.wifi_passwd = '';
     }
   }
   

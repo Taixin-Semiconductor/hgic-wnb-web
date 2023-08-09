@@ -28,23 +28,23 @@
     [key in typeof deviceSettingData[number]]: string;
   }
 
-  const settingReactive = reactive({} as deviceSettings);
+  const settingReactive = ref<deviceSettings>({} as deviceSettings);
 
   function logoutIn3s() {
     setTimeout(() => {
       isAuthenticated.value = false;
-      router.push('/');
+      router.push({ name: 'Login' });
     }, 3000)
   }
 
   onBeforeMount(async () => {
     if ('deviceManage' in formDataStore.dataStore) {
-      Object.assign(settingReactive, formDataStore.dataStore['deviceManage']);
+      Object.assign(settingReactive.value, formDataStore.dataStore['deviceManage']);
     } else {
       const resp = await getSettings(deviceSettingData, dashboardStore.authToken);
       if (resp.state === RET.OK) {
         Object.assign(formDataStore.dataStore, { deviceManage: { ...resp.settings } });
-        Object.assign(settingReactive, resp.settings);
+        Object.assign(settingReactive.value, resp.settings);
       } else if (resp.state === RET.AUTH_FAIL) {
         popAuthFail.value = true;
         logoutIn3s();
@@ -89,7 +89,7 @@
 
   watch(settingReactive, () => {
     var errs = 0;
-    switch (inputValidate.isHostname(settingReactive.hostname)) {
+    switch (inputValidate.isHostname(settingReactive.value.hostname)) {
       case INPUT_CHECK.OK:
         showInputErrMsg.hostname = '';
         break;
@@ -102,7 +102,7 @@
         showInputErrMsg.hostname = tg('invalidInput');
         break;
     }
-    switch (inputValidate.isMacAddr(settingReactive.mac_addr)) {
+    switch (inputValidate.isMacAddr(settingReactive.value.mac_addr)) {
     case INPUT_CHECK.OK:
       showInputErrMsg.macaddr = '';
       break;
@@ -115,7 +115,7 @@
       showInputErrMsg.macaddr = tg('invalidInput');
       break;
     }
-    switch(inputValidate.isPSK(settingReactive.web_passwd)) {
+    switch(inputValidate.isPSK(settingReactive.value.web_passwd)) {
     case INPUT_CHECK.OK:
       showInputErrMsg.passwd = '';
       break;

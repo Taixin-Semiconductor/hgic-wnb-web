@@ -8,6 +8,7 @@
   import msgPopupVue from './msgPopup.vue';
   import { Icon } from '@vicons/utils';
   import{
+    //SettingsSuggestOutlined,
     SettingsEthernetOutlined,
     WifiOutlined,
     SettingsApplicationsOutlined,
@@ -43,6 +44,12 @@
     <div class="menu">
       <RouterLink class="menu-heading" :to="{ name: 'statusOverview' }">{{t('Status')}}</RouterLink>
       <ul class="menu-list">
+<!--        <li class="menu-item item-divided">
+          <RouterLink class="menu-link" :to="{ name: 'modeSelect' }">
+            <Icon><SettingsSuggestOutlined /></Icon>
+            {{t('setupHelper')}}
+          </RouterLink>
+        </li>-->
         <li class="menu-item item-divided">
           <RouterLink class="menu-link" :to="{ name: 'LAN' }">
             <Icon><SettingsEthernetOutlined /></Icon>
@@ -95,6 +102,7 @@
   {
     "enUS": {
       "Status": "Status",
+      "setupHelper": "Setup Helper",
       "LAN": "LAN",
       "WiFiBasic": "WiFi",
       "WiFiAdvanced": "Advanced",
@@ -105,6 +113,7 @@
     },
     "zhCN": {
       "Status": "状态",
+      "setupHelper": "设置向导",
       "LAN": "网络配置",
       "WiFiBasic": "WiFi",
       "WiFiAdvanced": "高级配置",

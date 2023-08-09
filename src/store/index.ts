@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
+import { WIFI_MODE } from '@/utils';
 
 /**
  * Basic configuration data for dashboard, authToken, what functionality to be enable
@@ -19,4 +20,13 @@ export const useDashboardStore = defineStore('dashboard', () => {
 export const useFormDataStore = defineStore('formData', () => {
   const dataStore = ref<{[index: string]:string}>({});
   return { dataStore }
+});
+
+/**
+ * SetupHelper's data
+ */
+export const useSetupHelperStore = defineStore('setupHelperData', () => {
+  const deviceOpMode = ref<WIFI_MODE>(WIFI_MODE.NONE);
+
+  return { deviceOpMode }
 });

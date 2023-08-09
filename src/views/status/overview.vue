@@ -2,7 +2,7 @@
   import { ref, computed, reactive, onBeforeMount } from 'vue';
   // @ts-ignore
   import { useI18n } from 'vue-i18n';
-  import { getSettings, RET } from '@/wnbCom';
+  import { getSettings, connStat, RET, type connStatClass } from '@/wnbCom';
   import { lanSettings, lanSettingsData, wifiBasicSettings, wifiBasicSettingsData } from '@/assets/commonSettings';
   import { WIFI_MODE, KEY_MGMT, SELECT } from '@/utils';
   import { useDashboardStore, useFormDataStore } from '@/store';
@@ -36,6 +36,7 @@
   const wifiSettingReactive = reactive({} as wifiBasicSettings);
   const lanSettingsReactive = reactive({} as lanSettings);
   const statusPoll = reactive({} as poll);
+  const connStatDisplay = reactive({} as connStatClass);
 
   const popAuthFail = ref<boolean>(false);
   const popLoadFail = ref<boolean>(false);
@@ -51,6 +52,18 @@
     const resp = await getSettings(pollData, dashboardStore.authToken);
     if (resp.state === RET.OK) {
       Object.assign(statusPoll, resp.settings);
+    } else if (resp.state === RET.AUTH_FAIL) {
+      popAuthFail.value = true;
+      logoutIn3s();
+    } else {
+      popLoadFail.value = true;
+    }
+  }
+
+  async function pollConnState() {
+    const resp = await connStat(dashboardStore.authToken);
+    if (resp.state === RET.OK) {
+      Object.assign(connStatDisplay, resp.connStat);
     } else if (resp.state === RET.AUTH_FAIL) {
       popAuthFail.value = true;
       logoutIn3s();
@@ -90,10 +103,14 @@
       }
     }
     await getPollData();
+    await pollConnState();
   });
 
   // poll every minute
-  setInterval(getPollData, 60000);
+  setInterval(async () => {
+    await getPollData();
+    await pollConnState();
+  }, 60000);
 
   const ipMode = computed(() => {
     if (lanSettingsReactive.dhcpc_en === SELECT.ENABLE)
@@ -107,10 +124,14 @@
     case WIFI_MODE.AP:
       return tg('wifiModeAP');
     case WIFI_MODE.STA:
-      return tg('wifiModeSTA');
+      return tg('wifiModeSTA') + ' ' + (connStatDisplay.connected ? t('connected') : t('disconnected'));
     case WIFI_MODE.APSTA:
-      return tg('wifiModeAPSTA');
+      return tg('wifiModeAPSTA') + ' ' + (connStatDisplay.connected ? t('connected') : t('disconnected'));
     }
+  });
+
+  const signalStrength = computed(() => {
+    return Math.min(Math.max(2 * (connStatDisplay.rssi + 100), 0), 100);
   });
 
 </script>
@@ -146,9 +167,11 @@
       <tr v-if="wifiSettingReactive.wifi_mode === WIFI_MODE.APSTA">
         <td>{{t('rssid')}}</td><td>{{wifiSettingReactive.wifi_r_ssid}}</td>
       </tr>
-      <tr><td class="label">{{t('keymgmt')}}</td><td class="data">{{wifiSettingReactive.wifi_keymgmt === KEY_MGMT.PSK ? 'WPA-PSK' : 'NONE'}}</td></tr>
-      <tr v-if="wifiSettingReactive.wifi_keymgmt === KEY_MGMT.PSK">
-        <td class="label">{{t('passwd')}}</td><td class="data">{{wifiSettingReactive.wifi_passwd}}</td>
+      <tr v-if="connStatDisplay.connected">
+        <td class="label">{{t('signal')}}</td>
+        <td class="data"><progress :value="signalStrength" max="100"></progress></td>
+      </tr>
+      <tr><td class="label">{{t('keymgmt')}}</td><td class="data">{{wifiSettingReactive.wifi_keymgmt === KEY_MGMT.PSK ? 'WPA-PSK' : 'NONE'}}</td>
       </tr>
     </tbody>
   </table>
@@ -159,13 +182,13 @@
 <style scoped>
   table {
     margin-top: 20px;
-    width: 560px;
+    width: 100%;
   }
   .label {
-    width: 16%;
+    width: 30%;
   }
   .data {
-    width: 84%;
+    width: 70%;
   }
   .xicon {
     margin-right: 5px;
@@ -190,7 +213,9 @@
       "keymgmt": "Encryption:",
       "passwd": "Wireless Password:",
       "ipStatic": "Static",
-      "ipDHCP": "DHCP"
+      "ipDHCP": "DHCP",
+      "connected": "Connected",
+      "disconnected": "Disconnected"
     },
     "zhCN": {
       "deviceInfo": "设备信息",
@@ -208,7 +233,9 @@
       "keymgmt": "加密模式:",
       "passwd": "无线密码:",
       "ipStatic": "静态",
-      "ipDHCP": "DHCP"
+      "ipDHCP": "DHCP",
+      "connected": "已连接",
+      "disconnected": "断开"
     }
   }
 </i18n>

@@ -5,7 +5,6 @@
 
   const menuToggle = ref<boolean>(false);
 
-  
 </script>
 
 <template>

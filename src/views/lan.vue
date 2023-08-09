@@ -23,7 +23,7 @@
   const formDataStore = useFormDataStore();
   const router = useRouter();
 
-  const settingReactive = reactive({} as lanSettings);
+  const settingReactive = ref<lanSettings>({} as lanSettings);
 
   const popAuthFail = ref<boolean>(false);
   const popLoadFail = ref<boolean>(false);
@@ -40,12 +40,12 @@
 
   onBeforeMount(async () => {
     if ('lan' in formDataStore.dataStore) {
-      Object.assign(settingReactive, formDataStore.dataStore['lan']);
+      Object.assign(settingReactive.value, formDataStore.dataStore['lan']);
     } else {
       const resp = await getSettings(lanSettingsData, dashboardStore.authToken);
       if (resp.state === RET.OK) {
         Object.assign(formDataStore.dataStore, { lan: { ...resp.settings } });
-        Object.assign(settingReactive, resp.settings);
+        Object.assign(settingReactive.value, resp.settings);
       } else if (resp.state === RET.AUTH_FAIL) {
         popAuthFail.value = true;
         setTimeout(() => {
@@ -60,16 +60,16 @@
 
   const leaseTime = computed({
     get() {
-      return parseInt(settingReactive.dhcp_lease_time);
+      return parseInt(settingReactive.value.dhcp_lease_time);
     },
     set(newVal) {
-      settingReactive.dhcp_lease_time = newVal.toString();
+      settingReactive.value.dhcp_lease_time = newVal.toString();
     }
   });
 
   watch(settingReactive, () => {
     var errs = 0;
-    switch (inputValidate.isPrivateIpv4(settingReactive.ipaddr)) {
+    switch (inputValidate.isPrivateIpv4(settingReactive.value.ipaddr)) {
     case INPUT_CHECK.OK:
       showInputErrMsg.ipaddr = '';
       break;
@@ -82,7 +82,7 @@
       errs++;
       break;
     }
-    switch (inputValidate.isNetmask(settingReactive.netmask)) {
+    switch (inputValidate.isNetmask(settingReactive.value.netmask)) {
     case INPUT_CHECK.OK:
       showInputErrMsg.netmask = '';
       break;
@@ -95,7 +95,7 @@
       errs++;
       break;
     }
-    switch (inputValidate.isPrivateIpv4(settingReactive.gw_ip)) {
+    switch (inputValidate.isPrivateIpv4(settingReactive.value.gw_ip)) {
     case INPUT_CHECK.OK:
       showInputErrMsg.gwip = '';
       break;
@@ -108,7 +108,7 @@
       errs++;
       break;
     }
-    switch (inputValidate.isPrivateIpv4(settingReactive.dhcp_startip)) {
+    switch (inputValidate.isPrivateIpv4(settingReactive.value.dhcp_startip)) {
     case INPUT_CHECK.OK:
       showInputErrMsg.startip = '';
       break;
@@ -121,7 +121,7 @@
       errs++;
       break;
     }
-    switch (inputValidate.isPrivateIpv4(settingReactive.dhcp_endip)) {
+    switch (inputValidate.isPrivateIpv4(settingReactive.value.dhcp_endip)) {
     case INPUT_CHECK.OK:
       showInputErrMsg.endip = '';
       break;
@@ -134,7 +134,7 @@
       errs++;
       break;
     }
-    switch (inputValidate.isIpv4(settingReactive.dhcp_dns1)) {
+    switch (inputValidate.isIpv4(settingReactive.value.dhcp_dns1)) {
     case INPUT_CHECK.OK:
       showInputErrMsg.dns1 = '';
       break;
@@ -147,7 +147,7 @@
       errs++;
       break;
     }
-    switch (inputValidate.isIpv4(settingReactive.dhcp_dns2)) {
+    switch (inputValidate.isIpv4(settingReactive.value.dhcp_dns2)) {
     case INPUT_CHECK.OK:
       showInputErrMsg.dns2 = '';
       break;
@@ -167,7 +167,7 @@
   });
 
   const showDHCPD = computed(() => {
-    if (dashboardStore.dhcpdEn && settingReactive.dhcpc_en === SELECT.DISABLE)
+    if (dashboardStore.dhcpdEn && settingReactive.value.dhcpc_en === SELECT.DISABLE)
       return true;
     else
       return false;

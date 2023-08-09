@@ -1,7 +1,9 @@
 <script setup lang="ts">
+	import { ref } from 'vue';
 	  // @ts-ignore
 	import { useI18n } from 'vue-i18n';
-	import { RouterLink, RouterView } from 'vue-router';
+	import { RouterLink, RouterView, useRouter } from 'vue-router';
+	import { Icon } from '@vicons/utils';
 
 	const { t } = useI18n({
 		inheritLocale: true,
@@ -16,13 +18,14 @@
 		<div class="tabs">
 			<ul class="tab-list">
 				<li class="tab-item">
-					<RouterLink :to="{ name: 'modeSelect' }">{{t('opMode')}}</RouterLink>
+					<span>{{t('opMode')}}</span>
+					<!--<RouterLink :to="{ name: 'modeSelect' }" @click="routerLinkToNum = 0">{{t('opMode')}}</RouterLink>-->
 				</li>
 				<li class="tab-item">
-					<RouterLink :to="{ name: 'configDevice' }">{{t('config')}}</RouterLink>
+					<RouterLink :to="{ name: 'configDevice' }" @click="routerLinkToNum = 1">{{t('config')}}</RouterLink>
 				</li>
 				<li class="tab-item">
-					<RouterLink :to="{ name: 'confirmConfig' }">{{t('confirm')}}</RouterLink>
+					<RouterLink :to="{ name: 'confirmSetup' }" @click="routerLinkToNum = 2">{{t('confirm')}}</RouterLink>
 				</li>
 			</ul>
 		</div>
@@ -31,6 +34,7 @@
 		<RouterView></RouterView>
 	</div>
 </template>
+
 
 <i18n lang="json">
 	{

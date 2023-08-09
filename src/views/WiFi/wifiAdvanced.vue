@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { ref, reactive, computed, onBeforeMount } from 'vue';
+  import { ref, computed, onBeforeMount } from 'vue';
   // @ts-ignore
   import { useI18n } from 'vue-i18n';
   import { getSettings, RET } from '@/wnbCom';
@@ -28,19 +28,19 @@
     [key in typeof deviceSettingData[number]]: string;
   }
 
-  const settingReactive = reactive({} as deviceSettings);
+  const settingReactive = ref<deviceSettings>({} as deviceSettings);
 
   const popAuthFail = ref<boolean>(false);
   const popLoadFail = ref<boolean>(false);
 
   onBeforeMount(async () => {
     if ('wifiAdvanced' in formDataStore.dataStore) {
-      Object.assign(settingReactive, formDataStore.dataStore['wifiAdvanced']);
+      Object.assign(settingReactive.value, formDataStore.dataStore['wifiAdvanced']);
     } else {
       const resp = await getSettings(deviceSettingData, dashboardStore.authToken);
       if (resp.state === RET.OK) {
         Object.assign(formDataStore.dataStore, { wifiAdvanced: { ...resp.settings } });
-        Object.assign(settingReactive, resp.settings);
+        Object.assign(settingReactive.value, resp.settings);
       } else if (resp.state === RET.AUTH_FAIL) {
         popAuthFail.value = true;
         setTimeout(() => {
@@ -64,28 +64,28 @@
 
   const beaconInterval = computed({
     get() {
-      return parseInt(settingReactive.wifi_beaconint);
+      return parseInt(settingReactive.value.wifi_beaconint);
     },
     set(newVal) {
-      settingReactive.wifi_beaconint = newVal.toString();
+      settingReactive.value.wifi_beaconint = newVal.toString();
     }
   });
 
   const dtimPeriod = computed({
     get() {
-      return parseInt(settingReactive.wifi_dtim_period);
+      return parseInt(settingReactive.value.wifi_dtim_period);
     },
     set(newVal) {
-      settingReactive.wifi_dtim_period = newVal.toString();
+      settingReactive.value.wifi_dtim_period = newVal.toString();
     }
   });
 
   const bssMaxIdle = computed({
     get() {
-      return parseInt(settingReactive.wifi_bss_max_idle);
+      return parseInt(settingReactive.value.wifi_bss_max_idle);
     },
     set(newVal) {
-      settingReactive.wifi_bss_max_idle = newVal.toString();
+      settingReactive.value.wifi_bss_max_idle = newVal.toString();
     }
   })
 

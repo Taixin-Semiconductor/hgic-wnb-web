@@ -89,6 +89,15 @@ button:disabled {
 .btn-group>button:not(:last-child) {  
     margin-right: 20px;
 }
+
+/* For setup helper */
+.btn-step {
+    display: inline-block;
+    width: 100%;
+    margin-left: 10px;
+    margin-top: 30px;
+}
+
 /* purecss form aligned */
 /* ------------------------------------------ */
 form input,
@@ -394,21 +403,21 @@ how it works:
         padding-left: 2em;
         padding-right: 2em;
     }
-#layout {
-    padding-left: 150px; /* left col width "#menu" */
-    left: 0;
-}
-#menu {
-    left: 150px;
-}
-#menuLink {
-    position: fixed;
-    left: 150px;
-    display: none;
-}
-#layout.active #menuLink {
-    left: 150px;
-}
+    #layout {
+        padding-left: 150px; /* left col width "#menu" */
+        left: 0;
+    }
+    #menu {
+        left: 150px;
+    }
+    #menuLink {
+        position: fixed;
+        left: 150px;
+        display: none;
+    }
+    #layout.active #menuLink {
+        left: 150px;
+    }
 }
 @media (max-width: 48em) {
     /* Only apply this when the window is small. Otherwise, the following
@@ -420,7 +429,7 @@ how it works:
   #layout.active {
     position: relative;
     left: 150px;
-    }
+}
 }
 
 /* Custom Table */
@@ -525,6 +534,7 @@ progress::-webkit-progress-value {
     padding: 0;
     border: 1px solid #888;
     width: 80%;
+    max-width: 800px;
     box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2),0 6px 20px 0 rgba(0,0,0,0.19);
     overflow-y: initial !important;
 }
@@ -539,13 +549,13 @@ progress::-webkit-progress-value {
 @keyframes bounce-in {
   0% {
     transform: scale(0);
-  }
-  50% {
+}
+50% {
     transform: scale(1.25);
-  }
-  100% {
+}
+100% {
     transform: scale(1);
-  }
+}
 }
 
 /* Popup Modal */

@@ -5,8 +5,7 @@
   import { Icon } from '@vicons/utils';
   import {
     InfoOutlined,
-    NetworkPingOutlined,
-    NetworkCheckOutlined
+    GroupsOutlined
   } from '@vicons/material'
 
   const { t } = useI18n({
@@ -28,15 +27,9 @@
           </RouterLink>
         </li>
         <li class="tab-item">
-          <RouterLink :to="{ name: 'statusLAN' }">
-            <Icon><NetworkPingOutlined /></Icon>
-            {{t('LAN')}}
-          </RouterLink>
-        </li>
-        <li class="tab-item">
-          <RouterLink :to="{ name: 'statusWireless' }">
-            <Icon><NetworkCheckOutlined /></Icon>
-            {{t('Wireless')}}
+          <RouterLink :to="{ name: 'statusClientInfo' }">
+            <Icon><GroupsOutlined /></Icon>
+            {{t('clientInfo')}}
           </RouterLink>
         </li>
       </ul>
@@ -52,14 +45,12 @@
     "enUS": {
       "header": "Device Status",
       "Overview": "Overview",
-      "LAN": "LAN",
-      "Wireless": "Wireless"
+      "clientInfo": "Client Information"
     },
     "zhCN": {
       "header": "设备状态",
       "Overview": "概览",
-      "LAN": "网络",
-      "Wireless": "无线"
+      "clientInfo": "客户端信息"
     }
   }
 </i18n>

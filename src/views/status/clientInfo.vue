@@ -6,6 +6,7 @@
   import { clientList, type clientInfoClass, RET } from '@/wnbCom';
   // @ts-ignore
   import { useI18n } from 'vue-i18n';
+  import msgPopupVue from '@/components/msgPopup.vue';
   import { Icon } from '@vicons/utils';
   import {
     LanOutlined,
@@ -78,9 +79,13 @@
     </thead>
     <tbody>
       <tr v-for="item in clientListDisplay">
-        <td align="center">
-          <Icon v-if="item.type === 'Wired'"><LanOutlined /></Icon>
-          <Icon v-else><WifiOutlined /></Icon>
+        <td v-if="item.type === 'Wired'">
+          <Icon><LanOutlined /></Icon>
+          {{t('wired')}}
+        </td>
+        <td v-else>
+          <Icon><WifiOutlined /></Icon>
+          {{t('wireless')}}
         </td>
         <td>{{item.mac}}</td>
         <td>{{item.ip}}</td>
@@ -90,9 +95,7 @@
           <Icon v-else-if="signalDisplay(item.signal) === 2" color="orange"><NetworkWifi2BarFilled /></Icon>
           <Icon v-else-if="signalDisplay(item.signal) === 1" color="red"><NetworkWifi1BarFilled /></Icon>
         </td>
-        <td align="center" v-else>
-          <Icon><LanOutlined /></Icon>
-        </td>
+        <td align="center" v-else>{{t('wired')}}</td>
       </tr>
       
     </tbody>
@@ -104,25 +107,26 @@
 <style scoped>
   table {
     margin-top: 20px;
-    width: 560px;
   }
 </style>
 
 <i18n lang="json">
  {
   "enUS": {
-    "clientList": "Client List",
     "clientType": "Client Type",
-    "macAddr": "Mac Address",
+    "wireless": "Wireless",
+    "wired": "Wired",
+    "macAddr": "MAC Address",
     "ipAddr": "IP Address",
-    "signal": "signal"
+    "signal": "Signal"
   },
   "zhCN": {
-    "clientList": "Client List",
-    "clientType": "Client Type",
-    "macAddr": "Mac Address",
-    "ipAddr": "IP Address",
-    "signal": "signal"
+    "clientType": "客户端类型",
+    "wireless": "无线",
+    "wired": "有线",
+    "macAddr": "MAC地址",
+    "ipAddr": "IP地址",
+    "signal": "信号强度"
   }
 }
 </i18n>

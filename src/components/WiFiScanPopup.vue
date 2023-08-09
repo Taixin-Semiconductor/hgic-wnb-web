@@ -2,6 +2,8 @@
   import { computed, ref, watch } from 'vue';
   // @ts-ignore
   import { useI18n } from 'vue-i18n';
+  // @ts-ignore
+  import { useMq } from 'vue3-mq';
   import { fetchScanList, type apInfoClass, RET } from '@/wnbCom';
   import { useDashboardStore } from '@/store';
   import { Icon } from '@vicons/utils';
@@ -11,7 +13,9 @@
     NetworkWifi1BarFilled,
     NetworkWifi2BarFilled,
     NetworkWifi3BarFilled,
-    NetworkWifiFilled
+    NetworkWifiFilled,
+    EnhancedEncryptionOutlined,
+    NoEncryptionOutlined
   } from '@vicons/material';
 
   const props = defineProps<{
@@ -37,6 +41,7 @@
     useScope: 'local'
   });
 
+  const mq = useMq();
   const dashboardStore = useDashboardStore();
   const scanList = ref<apInfoClass[]>([]);
   const scanning = ref<boolean>(false);
@@ -70,6 +75,15 @@
     else
       return 1;
   }
+
+  const bigScreen = computed(() => {
+    console.log(mq.current)
+    console.log(mq.orientation)
+    if (mq.current === 'xs' && mq.orientation !== 'landscape')
+      return false;
+    else
+      return true;
+  });
   
 </script>
 
@@ -84,10 +98,16 @@
         <div class="modal-body">
           <table>
             <thead>
-              <tr><th>{{t('freq')}}</th><th>{{t('signal')}}</th><th>SSID</th><th>BSSID</th><th>{{t('encryption')}}</th></tr>
+              <tr>
+                <th v-if="bigScreen">{{t('freq')}}</th>
+                <th></th>
+                <th>SSID</th>
+                <th v-if="bigScreen">BSSID</th>
+                <th></th>
+              </tr>
             </thead>
             <tr v-for="item in scanList" @click="emitSelected(item)">
-              <td>{{item.freq + 'Mhz'}}</td>
+              <td v-if="bigScreen">{{item.freq + 'Mhz'}}</td>
               <td align="center">
                 <Icon v-if="signalDisplay(item.signal) === 4" color="blue"><NetworkWifiFilled /></Icon>
                 <Icon v-else-if="signalDisplay(item.signal) === 3" color="green"><NetworkWifi3BarFilled /></Icon>
@@ -95,8 +115,11 @@
                 <Icon v-else color="red"><NetworkWifi1BarFilled /></Icon>
               </td>
               <td>{{item.ssid}}</td>
-              <td>{{item.bssid}}</td>
-              <td>{{item.encrypt ? 'WPA-PSK' : 'NONE'}}</td> 
+              <td v-if="bigScreen">{{item.bssid}}</td>
+              <td align="center">
+                <Icon v-if="item.encrypt" color="green"><EnhancedEncryptionOutlined /></Icon>
+                <Icon v-else color="red"><NoEncryptionOutlined /></Icon>
+              </td> 
             </tr>
           </table>
         </div>
@@ -118,9 +141,6 @@
 </template>
 
 <style scoped>
-  table {
-    width: 600px;
-  }
   table tr:hover {
     background-image: linear-gradient(transparent, rgba(0,0,0, 0.05) 40%, rgba(0,0,0, 0.10));
   }

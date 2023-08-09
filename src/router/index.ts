@@ -5,13 +5,16 @@ import loginVue from '@/views/login.vue';
 import dashboardVue from '@/views/dashboard.vue';
 import statusVue from '@/views/status/status.vue';
 import statusOverviewVue from '@/views/status/overview.vue';
-import statusLanVue from '@/views/status/lan.vue';
-import statusWirelessVue from '@/views/status/wireless.vue';
+import clientInfoVue from '@/views/status/clientInfo.vue';
 import lanVue from '@/views/lan.vue';
 import wifiBasicVue from '@/views/WiFi/wifiBasic.vue';
 import wifiAdvancedVue from '@/views/WiFi/wifiAdvanced.vue';
 import deviceManageVue from '@/views/device/deviceManage.vue';
 import deviceUpgradeVue from '@/views/device/deviceUpgrade.vue';
+//import setupHelperVue from '@/views/setupHelper/setupHelper.vue';
+//import modeSelectVue from '@/views/setupHelper/modeSelect.vue';
+//import configDeviceVue from '@/views/setupHelper/configDevice.vue';
+//import confirmConfigVue from '@/views/setupHelper/confirmConfig.vue';
 
 // Set this to false to force login
 export const isAuthenticated = ref<boolean>(false);
@@ -29,15 +32,28 @@ const routes: Readonly<RouteRecordRaw[]> = [{
       name: 'statusOverview',
       component: statusOverviewVue
     }, {
-      path: 'lan',
-      name: 'statusLAN',
-      component: statusLanVue
-    }, {
-      path: 'wireless',
-      name: 'statusWireless',
-      component: statusWirelessVue
+      path: 'client-info',
+      name: 'statusClientInfo',
+      component: clientInfoVue
     }]
-  }, {
+  }, /*{
+    path: 'setup-helper',
+    name: 'setupHelper',
+    component: setupHelperVue,
+    children: [{
+      path: 'mode-select',
+      name: 'modeSelect',
+      component: modeSelectVue
+    }, {
+      path: 'config-device',
+      name: 'configDevice',
+      component: configDeviceVue
+    }, {
+      path: 'confirm-setup',
+      name: 'confirmSetup',
+      component: confirmConfigVue
+    }]
+  },*/ {
     path: 'lan',
     name: 'LAN',
     component: lanVue
