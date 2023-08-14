@@ -37,6 +37,9 @@
     useScope: 'global'
   });
 
+  const toRestartWiFiList =
+  ['wifi_mode', 'wifi_keymgmt', 'wifi_ssid', 'wifi_passwd', 'wifi_r_ssid', 'wifi_r_keymgmt', 'wifi_r_passwd'];
+
   const dashboardStore = useDashboardStore();
   const formDataStore = useFormDataStore();
   const router = useRouter();
@@ -49,12 +52,22 @@
   async function saveApplyAction(mode: 'saveApply' | 'reset') {
     switch(mode) {
     case 'saveApply':
+      var toRestartWiFi = false;
       if (props.inputChecked) {
         const diff = objectDiff(formDataStore.dataStore[props.whichSettings] as unknown as strObj, settingToApply.value);
         if (dashboardStore.inited === false) {
           Object.assign(diff, { cfg_init: '1' });
           dashboardStore.inited = true;
         }
+        // Check apply setting type, to determine wherever to restart wireless
+        Object.keys(diff).forEach((key) => {
+          if (toRestartWiFiList.includes(key))
+            toRestartWiFi = true;
+        });
+        if (toRestartWiFi)
+          Object.assign(diff, { applycfg: '1' });
+        else
+          Object.assign(diff, { applycfg: '0' });
         const resp = await applySettings(diff, dashboardStore.authToken);
         if (resp.state === RET.OK) {
           popMsgSuccess.value = true; 
