@@ -87,7 +87,7 @@
     }
   }
 
-  watch(settingReactive, () => {
+  watch(settingReactive.value, () => {
     var errs = 0;
     switch (inputValidate.isHostname(settingReactive.value.hostname)) {
       case INPUT_CHECK.OK:

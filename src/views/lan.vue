@@ -67,7 +67,7 @@
     }
   });
 
-  watch(settingReactive, () => {
+  watch(settingReactive.value, () => {
     var errs = 0;
     switch (inputValidate.isPrivateIpv4(settingReactive.value.ipaddr)) {
     case INPUT_CHECK.OK:

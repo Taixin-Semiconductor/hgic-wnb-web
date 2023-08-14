@@ -88,7 +88,7 @@
   });
 
   // check for any input err
-  watch(settingReactive, () => {
+  watch(settingReactive.value, () => {
     var errs = 0
     switch (inputValidate.isSSID(settingReactive.value.wifi_ssid)) {
     case INPUT_CHECK.OK:
