@@ -77,8 +77,6 @@
   }
 
   const bigScreen = computed(() => {
-    console.log(mq.current)
-    console.log(mq.orientation)
     if (mq.current === 'xs' && mq.orientation !== 'landscape')
       return false;
     else

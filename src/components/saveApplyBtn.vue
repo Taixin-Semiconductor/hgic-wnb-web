@@ -55,12 +55,10 @@
           Object.assign(diff, { cfg_init: '1' });
           dashboardStore.inited = true;
         }
-        console.log(diff);
         const resp = await applySettings(diff, dashboardStore.authToken);
         if (resp.state === RET.OK) {
           popMsgSuccess.value = true; 
           Object.assign(formDataStore.dataStore[props.whichSettings], diff);
-          console.log(formDataStore.dataStore[props.whichSettings]);
         } else if (resp.state === RET.AUTH_FAIL) {
           popMsgAuthFail.value = true;
         } else {
