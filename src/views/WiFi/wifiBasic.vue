@@ -66,8 +66,7 @@
     },
     set(newVal) {
       settingReactive.value.wifi_ssid = newVal;
-      if (settingReactive.value.wifi_mode === WIFI_MODE.APSTA && settingReactive.value.wifi_r_ssid.length === 0) {
-        // No rssid value, use wifi_ssid + '_Ext'
+      if (settingReactive.value.wifi_mode === WIFI_MODE.APSTA) {
         settingReactive.value.wifi_r_ssid = newVal + '_Ext';
       }
     }
@@ -141,6 +140,17 @@
       inputOK.value = true;
   });
 
+  function modeChange() {
+    if (settingReactive.value.wifi_mode === WIFI_MODE.APSTA) {
+      if (settingReactive.value.wifi_r_ssid.length === 0 || settingReactive.value.wifi_r_keymgmt.length === 0) {
+        settingReactive.value.wifi_r_ssid = settingReactive.value.wifi_ssid + '_Ext';
+        settingReactive.value.wifi_r_keymgmt = settingReactive.value.wifi_keymgmt;
+        if (settingReactive.value.wifi_keymgmt === KEY_MGMT.PSK)
+          settingReactive.value.wifi_r_passwd = settingReactive.value.wifi_passwd;
+      }
+    }
+  }
+
   function scannerSelected(selected: apInfoClass) {
     ssid.value = selected.ssid;
     if (selected.encrypt === true) {
@@ -161,7 +171,7 @@
         <legend>WiFi</legend>
         <div class="ctrl-group">
           <label for="mode">{{t('WiFiMode')}}</label>
-          <select id="mode" v-model="settingReactive.wifi_mode" @change="">
+          <select id="mode" v-model="settingReactive.wifi_mode" @change="modeChange">
             <option :value="WIFI_MODE.APSTA">{{tg('wifiModeAPSTA')}}</option>
             <option :value="WIFI_MODE.AP">{{tg('wifiModeAP')}}</option>
             <option :value="WIFI_MODE.STA">{{tg('wifiModeSTA')}}</option>
