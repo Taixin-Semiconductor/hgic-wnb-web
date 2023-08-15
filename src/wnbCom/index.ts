@@ -437,7 +437,7 @@ async function deviceCommand(cmd: string, authToken: string): Promise<RET> {
  * @return {Promise<RET>}           RET
  */
 export async function reboot(authToken: string): Promise<RET> {
-  return deviceCommand('reboot', authToken);
+  return deviceCommand('reset', authToken);
 }
 
 /**
