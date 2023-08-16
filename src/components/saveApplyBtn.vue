@@ -74,12 +74,12 @@
           Object.assign(formDataStore.dataStore[props.whichSettings], diff);
         } else if (resp.state === RET.AUTH_FAIL) {
           popMsgAuthFail.value = true;
-        } else {
-          popMsgFail.value = true;
           setTimeout(() => {
             isAuthenticated.value = false;
-            router.push({ name: 'Login'});
+            router.push({ name: 'Login' });
           }, 3000);
+        } else {
+          popMsgFail.value = true;
         }
       } else {
         popInputErr.value = true;
