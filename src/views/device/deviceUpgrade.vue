@@ -5,7 +5,7 @@
 	import { useDashboardStore } from '@/store';
 	import { isAuthenticated } from '@/router';
 	import { useRouter } from 'vue-router';
-	import { firmwareUpgrade, RET } from '@/wnbCom';
+	import { firmwareUpgrade, reboot, RET } from '@/wnbCom';
 	import msgPopupVue from '@/components/msgPopup.vue';
 	import { Icon } from '@vicons/utils';
 	import { FileUploadOutlined } from '@vicons/material';
@@ -39,6 +39,7 @@
 	function uploadStatus(status: RET) {
 		if (status === RET.OK) {
 			popUploadSuccess.value = true;
+			reboot(dashboardStore.authToken);
 			logoutIn3s();
 		} else if (status === RET.AUTH_FAIL) {
 			popAuthFail.value = true;
