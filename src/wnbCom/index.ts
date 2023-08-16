@@ -317,7 +317,15 @@ export async function fetchScanList(authToken: string): Promise<scanListRet> {
           apInfo[4]
           );
       }
-      // Do some sorting
+      // Do some sorting (do signal strenght base sorting)
+      ret.scanList.sort((a, b) => {
+        if (a.signal > b.signal)
+          return -1;
+        if (a.signal < b.signal)
+          return 1;
+        return 0;
+      });
+      /*
       ret.scanList.sort((a, b) => {
         if (a.freq < b.freq)
           return -1;
@@ -325,6 +333,7 @@ export async function fetchScanList(authToken: string): Promise<scanListRet> {
           return 1;
         return 0;
       });
+      */
     }
   } else if (resp1.status === 401) {
     ret.state = RET.AUTH_FAIL;
