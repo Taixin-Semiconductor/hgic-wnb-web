@@ -65,9 +65,9 @@
             toRestartWiFi = true;
         });
         if (toRestartWiFi)
-          Object.assign(diff, { applycfg: '1' });
+          Object.assign(diff, { savecfg: '', applycfg: '1' });
         else
-          Object.assign(diff, { applycfg: '0' });
+          Object.assign(diff, { savecfg: '', applycfg: '0' });
         const resp = await applySettings(diff, dashboardStore.authToken);
         if (resp.state === RET.OK) {
           popMsgSuccess.value = true; 

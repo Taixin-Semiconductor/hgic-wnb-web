@@ -85,7 +85,8 @@ function array2StringGet(settingList: readonly string[]): string {
 
 function object2StringSet(settingObject: strObj): string {
   var settings2Apply = Object.keys(settingObject).map((e) => e + '=' + settingObject[e]);
-  settings2Apply.push('savecfg');
+  // order matter!! savecfg must be first
+  //settings2Apply.push('savecfg');
   // Do apply cfg in saveApplyBtn for check settings to function
   //settings2Apply.push('applycfg');
   return settings2Apply.join(US);
