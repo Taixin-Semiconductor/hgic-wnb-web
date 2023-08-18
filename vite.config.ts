@@ -2,6 +2,7 @@ import { fileURLToPath, URL } from 'node:url';
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import VueI18nPlugin from '@intlify/unplugin-vue-i18n/vite';
+import svgLoader from 'vite-svg-loader';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 import viteCompression from 'vite-plugin-compression';
 
@@ -19,6 +20,7 @@ export default defineConfig({
     VueI18nPlugin({
       fullInstall: false
     }),
+    svgLoader(),
     viteSingleFile(),
     viteCompression()
     ],

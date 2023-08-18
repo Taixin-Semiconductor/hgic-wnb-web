@@ -241,3 +241,13 @@ export const inputValidate = {
   isMacAddr,
   isHostname
 }
+
+/**
+ * encode svg icon to inline it in html
+ * @param  {string} svg svg icon in raw string
+ * @return {string}     encoded string
+ */
+export function encodeSvg(svg: string): string {
+  // @ts-ignore
+    return svg.replaceAll('<', '%3C').replaceAll('>', '%3E').replaceAll('"', "'").replaceAll('#', '%23');
+}
