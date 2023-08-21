@@ -5,7 +5,7 @@
 	import { useDashboardStore } from '@/store';
 	import { isAuthenticated } from '@/router';
 	import { useRouter } from 'vue-router';
-	import { firmwareUpgrade, reboot, RET } from '@/wnbCom';
+	import { firmwareUpgrade, reboot, wnbPing, RET } from '@/wnbCom';
 	import msgPopupVue from '@/components/msgPopup.vue';
 	import { Icon } from '@vicons/utils';
 	import { FileUploadOutlined } from '@vicons/material';
@@ -35,6 +35,15 @@
 			router.push({ name: 'Login' });
 		}, 3000);
 	}
+
+  // Check if auth timeout
+  setInterval(async () => {
+    const resp = await wnbPing(dashboardStore.authToken);
+    if (resp === RET.AUTH_FAIL) {
+      popAuthFail.value = true;
+      logoutIn3s();
+    }
+  }, 300000);
 
 	function uploadStatus(status: RET) {
 		if (status === RET.OK) {

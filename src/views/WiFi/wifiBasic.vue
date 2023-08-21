@@ -3,7 +3,7 @@
   // @ts-ignore
   import { useI18n } from 'vue-i18n';
   import { WIFI_MODE, KEY_MGMT, inputValidate, strObj, INPUT_CHECK, SELECT } from '@/utils';
-  import { getSettings, RET, type apInfoClass } from '@/wnbCom';
+  import { getSettings, RET, wnbPing, type apInfoClass } from '@/wnbCom';
   import { wifiBasicSettingsData, wifiBasicSettings } from '@/assets/commonSettings.ts';
   import { useFormDataStore, useDashboardStore } from '@/store';
   import { isAuthenticated } from '@/router';
@@ -40,8 +40,17 @@
     setTimeout(() => {
       isAuthenticated.value = false;
       router.push({ name: 'Login' });
-    }, 3000)
+    }, 3000);
   }
+
+  // Check if auth timeout
+  setInterval(async () => {
+    const resp = await wnbPing(dashboardStore.authToken);
+    if (resp === RET.AUTH_FAIL) {
+      popAuthFail.value = true;
+      logoutIn3s();
+    }
+  }, 300000);
 
   onBeforeMount(async () => {
     if ('wifiBasic' in formDataStore.dataStore) {

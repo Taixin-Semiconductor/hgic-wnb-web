@@ -2,7 +2,7 @@
   import { ref, computed, onBeforeMount } from 'vue';
   // @ts-ignore
   import { useI18n } from 'vue-i18n';
-  import { getSettings, RET } from '@/wnbCom';
+  import { getSettings, wnbPing, RET } from '@/wnbCom';
   import { useDashboardStore, useFormDataStore } from '@/store';
   import { isAuthenticated } from '@/router';
   import { useRouter } from 'vue-router';
@@ -33,6 +33,22 @@
   const popAuthFail = ref<boolean>(false);
   const popLoadFail = ref<boolean>(false);
 
+  function logoutIn3s() {
+    setTimeout(() => {
+      isAuthenticated.value = false;
+      router.push({ name: 'Login' });
+    }, 3000);
+  }
+
+  // Check if auth timeout
+  setInterval(async () => {
+    const resp = await wnbPing(dashboardStore.authToken);
+    if (resp === RET.AUTH_FAIL) {
+      popAuthFail.value = true;
+      logoutIn3s();
+    }
+  }, 300000);
+
   onBeforeMount(async () => {
     if ('wifiAdvanced' in formDataStore.dataStore) {
       Object.assign(settingReactive.value, formDataStore.dataStore['wifiAdvanced']);
@@ -43,10 +59,7 @@
         Object.assign(settingReactive.value, resp.settings);
       } else if (resp.state === RET.AUTH_FAIL) {
         popAuthFail.value = true;
-        setTimeout(() => {
-          isAuthenticated.value = false;
-          router.push({ name: 'Login' });
-        }, 3000);
+        logoutIn3s();
       } else {
         popLoadFail.value = true;
       }

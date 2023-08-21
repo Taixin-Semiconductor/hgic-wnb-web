@@ -3,7 +3,7 @@
   // @ts-ignore
   import { useI18n } from 'vue-i18n';
   import { inputValidate, strObj, INPUT_CHECK, SELECT } from '@/utils';
-  import { getSettings, RET } from '@/wnbCom';
+  import { getSettings, wnbPing, RET } from '@/wnbCom';
   import { lanSettingsData, lanSettings } from '@/assets/commonSettings.ts';
   import { useDashboardStore, useFormDataStore } from '@/store';
   import { isAuthenticated } from '@/router';
@@ -38,6 +38,22 @@
     dns2: ''
   });
 
+  function logoutIn3s() {
+    setTimeout(() => {
+      isAuthenticated.value = false;
+      router.push({ name: 'Login' });
+    }, 3000);
+  }
+
+  // Check if auth timeout
+  setInterval(async () => {
+    const resp = await wnbPing(dashboardStore.authToken);
+    if (resp === RET.AUTH_FAIL) {
+      popAuthFail.value = true;
+      logoutIn3s();
+    }
+  }, 300000);
+
   onBeforeMount(async () => {
     if ('lan' in formDataStore.dataStore) {
       Object.assign(settingReactive.value, formDataStore.dataStore['lan']);
@@ -48,10 +64,7 @@
         Object.assign(settingReactive.value, resp.settings);
       } else if (resp.state === RET.AUTH_FAIL) {
         popAuthFail.value = true;
-        setTimeout(() => {
-          isAuthenticated.value = false;
-          router.push({ name: 'Login' });
-        }, 3000);
+        logoutIn3s();
       } else {
         popLoadFail.value = true;
       }

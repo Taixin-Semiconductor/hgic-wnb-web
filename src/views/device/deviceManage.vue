@@ -5,7 +5,7 @@
   import { useDashboardStore, useFormDataStore } from '@/store';
   import { isAuthenticated } from '@/router';
   import { useRouter } from 'vue-router';
-  import { getSettings, reboot, loadDef, RET } from '@/wnbCom';
+  import { getSettings, reboot, loadDef, wnbPing, RET } from '@/wnbCom';
   import { inputValidate, INPUT_CHECK, strObj } from '@/utils';
   import msgPopupVue from '@/components/msgPopup.vue';
   import saveApplyBtnVue from '@/components/saveApplyBtn.vue';
@@ -34,8 +34,17 @@
     setTimeout(() => {
       isAuthenticated.value = false;
       router.push({ name: 'Login' });
-    }, 3000)
+    }, 3000);
   }
+
+  // Check if auth timeout
+  setInterval(async () => {
+    const resp = await wnbPing(dashboardStore.authToken);
+    if (resp === RET.AUTH_FAIL) {
+      popAuthFail.value = true;
+      logoutIn3s();
+    }
+  }, 300000);
 
   onBeforeMount(async () => {
     if ('deviceManage' in formDataStore.dataStore) {
