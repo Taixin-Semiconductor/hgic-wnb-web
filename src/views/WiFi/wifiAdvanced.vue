@@ -22,7 +22,7 @@
   const router = useRouter();
 
   const deviceSettingData =
-  ['wifi_ap_hide', 'wifi_chan', 'wifi_mcs', 'wifi_bssbw', 'wifi_beaconint', 'wifi_dtim_period', 'wifi_bss_max_idle'] as const;
+  ['wifi_ap_hide', 'wifi_chan',/* 'wifi_mcs', */'wifi_bssbw', 'wifi_beaconint', 'wifi_dtim_period', 'wifi_bss_max_idle'] as const;
 
   type deviceSettings = {
     [key in typeof deviceSettingData[number]]: string;
@@ -60,7 +60,7 @@
     return item + ' (' + i + 'Mhz)';
   }
 
-  const mcsRender = ['0', '1', '2', '3', '4', '5', '6', '7'];
+  //const mcsRender = ['0', '1', '2', '3', '4', '5', '6', '7'];
 
   const beaconInterval = computed({
     get() {
@@ -106,6 +106,7 @@
             <option v-for="item in chListRender" :value="item">{{genChannelList(item)}}</option>
           </select>
         </div>
+        <!--
         <div class="ctrl-group">
           <label for="txmcs">{{t('txMCS')}}</label>
           <select id="txmcs" v-model="settingReactive.wifi_mcs">
@@ -113,6 +114,7 @@
             <option v-for="item in mcsRender" :value="item">{{item}}</option>
           </select>
         </div>
+        -->
         <div class="ctrl-group">
           <label for="bssbw">{{t('bssbw')}}</label>
           <select id="bssbw" v-model="settingReactive.wifi_bssbw">
