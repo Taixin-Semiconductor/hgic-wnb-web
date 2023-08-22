@@ -34,6 +34,7 @@
     gwip: '',
     startip: '',
     endip: '',
+    router: '',
     dns1: '',
     dns2: ''
   });
@@ -147,6 +148,19 @@
       errs++;
       break;
     }
+    switch (inputValidate.isPrivateIpv4(settingReactive.value.dhcp_router)) {
+      case INPUT_CHECK.OK:
+        showInputErrMsg.router = '';
+        break;
+      case INPUT_CHECK.EMPTY:
+        showInputErrMsg.router = tg('emptyInput');
+        errs++;
+        break;
+      case INPUT_CHECK.INVALID:
+        showInputErrMsg.router = tg('invalidInput');
+        errs++;
+        break;
+    }
     switch (inputValidate.isIpv4(settingReactive.value.dhcp_dns1)) {
     case INPUT_CHECK.OK:
       showInputErrMsg.dns1 = '';
@@ -242,6 +256,11 @@
             <span class="msg-warn">{{showInputErrMsg.endip}}</span>
           </div>
           <div class="ctrl-group">
+            <label for="">{{t('dhcpRouter')}}</label>
+            <input type="text" id="dhcpRouter" v-model.trim="settingReactive.dhcp_router" />
+            <span class="msg-warn">{{showInputErrMsg.router}}</span>
+          </div>
+          <div class="ctrl-group">
             <label for="dhcpLeaseTime">{{t('leaseTime')}}</label>
             <input type="number" id="dhcpLeaseTime" v-model="leaseTime" />
           </div>
@@ -278,6 +297,7 @@
       "server": "Server",
       "dhcpStart": "DHCP Start Address",
       "dhcpEnd": "DHCP Stop Address",
+      "dhcpRouter": "DHCP Router",
       "leaseTime": "DHCP lease time",
       "dns1": "DNS1",
       "dns2": "DNS2"
@@ -294,6 +314,7 @@
       "server": "服务器",
       "dhcpStart": "DHCP起始地址",
       "dhcpEnd": "DHCP停止地址",
+      "dhcpRouter": "DHCP网关",
       "leaseTime": "DHCP租借时间",
       "dns1": "DNS服务器1",
       "dns2": "DNS服务器2"

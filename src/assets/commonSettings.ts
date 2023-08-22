@@ -3,7 +3,7 @@
    */
 
   export const lanSettingsData =
-  ['dhcpc_en', 'dhcpd_en', 'ipaddr', 'netmask', 'gw_ip', 'dhcp_startip', 'dhcp_endip', 'dhcp_lease_time',
+  ['dhcpc_en', 'dhcpd_en', 'ipaddr', 'netmask', 'gw_ip', 'dhcp_startip', 'dhcp_endip', 'dhcp_router', 'dhcp_lease_time',
     'dhcp_dns1', 'dhcp_dns2'] as const;
 
   export const wifiBasicSettingsData =
