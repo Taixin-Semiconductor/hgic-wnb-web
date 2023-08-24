@@ -215,7 +215,8 @@
       "ipStatic": "Static",
       "ipDHCP": "DHCP",
       "connected": "Connected",
-      "disconnected": "Disconnected"
+      "disconnected": "Disconnected",
+      "signal": "Signal Strength"
     },
     "zhCN": {
       "deviceInfo": "设备信息",
@@ -235,7 +236,8 @@
       "ipStatic": "静态",
       "ipDHCP": "DHCP",
       "connected": "已连接",
-      "disconnected": "断开"
+      "disconnected": "断开",
+      "signal": "信号强度"
     }
   }
 </i18n>
