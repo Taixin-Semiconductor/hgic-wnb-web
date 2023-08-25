@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import { WIFI_MODE } from '@/utils';
+import { strObj } from '@/utils';
 
 /**
  * Basic configuration data for dashboard, authToken, what functionality to be enable
@@ -18,7 +19,7 @@ export const useDashboardStore = defineStore('dashboard', () => {
  * Store getted form data, speed up page access
  */
 export const useFormDataStore = defineStore('formData', () => {
-  const dataStore = ref<{[index: string]:string}>({});
+  const dataStore = ref<{[index: string]: strObj}>({});
   return { dataStore }
 });
 
