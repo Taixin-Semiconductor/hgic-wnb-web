@@ -39,6 +39,7 @@
 
   const toRestartWiFiList =
   ['wifi_mode', 'wifi_keymgmt', 'wifi_ssid', 'wifi_passwd', 'wifi_r_ssid', 'wifi_r_keymgmt', 'wifi_r_passwd'];
+  const toConfirmApplyValue = 'web_passwd';
 
   const dashboardStore = useDashboardStore();
   const formDataStore = useFormDataStore();
@@ -48,38 +49,63 @@
   const popMsgFail = ref<boolean>(false);
   const popMsgAuthFail = ref<boolean>(false);
   const popInputErr = ref<boolean>(false);
+  const popConfirmPasswdChange = ref<boolean>(false);
 
-  async function saveApplyAction(mode: 'saveApply' | 'reset') {
+  var diffConfig: strObj;
+  var toConfirmApply: boolean = false;
+
+  function logoutIn3s() {
+    setTimeout(() => {
+      isAuthenticated.value = false;
+      router.push({ name: 'Login' });
+    }, 3000);
+  }
+
+  async function saveApply(diff: strObj) {
+    const resp = await applySettings(diff, dashboardStore.authToken);
+    if (resp.state === RET.OK) {
+      popMsgSuccess.value = true;
+      Object.assign(formDataStore.dataStore[props.whichSettings], diff);
+      if (toConfirmApply) {
+        // Clear the stored authToken
+        localStorage.clear();
+        logoutIn3s();
+      }
+    } else if (resp.state === RET.AUTH_FAIL) {
+      popMsgAuthFail.value = true;
+      logoutIn3s();
+    } else {
+      popMsgFail.value = true;
+    }
+  }
+
+  function saveApplyAction(mode: 'saveApply' | 'reset') {
     switch(mode) {
     case 'saveApply':
       var toRestartWiFi = false;
+      toConfirmApply = false;
       if (props.inputChecked) {
-        const diff = objectDiff(formDataStore.dataStore[props.whichSettings] as unknown as strObj, settingToApply.value);
+        diffConfig = objectDiff(formDataStore.dataStore[props.whichSettings] as unknown as strObj, settingToApply.value);
         if (dashboardStore.inited === false) {
-          Object.assign(diff, { cfg_init: '1' });
+          Object.assign(diffConfig, { cfg_init: '1' });
           dashboardStore.inited = true;
         }
         // Check apply setting type, to determine wherever to restart wireless
-        Object.keys(diff).forEach((key) => {
+        // also check if apply confirmation is require
+        Object.keys(diffConfig).forEach((key) => {
           if (toRestartWiFiList.includes(key))
             toRestartWiFi = true;
+          if (key === toConfirmApplyValue)
+            toConfirmApply = true;
         });
         if (toRestartWiFi)
-          Object.assign(diff, { savecfg: '', applycfg: '1' });
+          Object.assign(diffConfig, { savecfg: '', applycfg: '1' });
         else
-          Object.assign(diff, { savecfg: '', applycfg: '0' });
-        const resp = await applySettings(diff, dashboardStore.authToken);
-        if (resp.state === RET.OK) {
-          popMsgSuccess.value = true; 
-          Object.assign(formDataStore.dataStore[props.whichSettings], diff);
-        } else if (resp.state === RET.AUTH_FAIL) {
-          popMsgAuthFail.value = true;
-          setTimeout(() => {
-            isAuthenticated.value = false;
-            router.push({ name: 'Login' });
-          }, 3000);
+          Object.assign(diffConfig, { savecfg: '', applycfg: '0' });
+        if (toConfirmApply) {
+          popConfirmPasswdChange.value = true;
         } else {
-          popMsgFail.value = true;
+          saveApply(diffConfig);
         }
       } else {
         popInputErr.value = true;
@@ -90,6 +116,13 @@
       break;
     }
   }
+
+  const msgSuccess = computed(() => {
+    if (toConfirmApply)
+      return tg('applySuccess') + t('logout');
+    else
+      return tg('applySuccess');
+  });
 
 </script>
 
@@ -104,10 +137,11 @@
       {{t('reset')}}
     </button>
   </div>
-  <msgPopupVue v-model:pop="popMsgSuccess" mode="Alert">{{tg('applySuccess')}}</msgPopupVue>
+  <msgPopupVue v-model:pop="popMsgSuccess" mode="Alert">{{msgSuccess}}</msgPopupVue>
   <msgPopupVue v-model:pop="popMsgFail" mode="Alert">{{tg('applyFail')}}</msgPopupVue>
   <msgPopupVue v-model:pop="popInputErr" mode="Alert">{{t('errInForm')}}</msgPopupVue>
   <msgPopupVue v-model:pop="popMsgAuthFail" mode="Alert">{{tg('authTMout')}}</msgPopupVue>
+  <msgPopupVue v-model:pop="popConfirmPasswdChange" mode="Confirm" @confirm-click="saveApply(diffConfig)">{{t('confirmPasswdChange')}}</msgPopupVue>
 </template>
 
 <i18n lang="json">
@@ -115,12 +149,16 @@
     "enUS": {
       "saveApply": "Save&Apply",
       "reset": "Reset",
-      "errInForm": "Have invalid setting, please check input!!"
+      "errInForm": "Have invalid setting, please check input!!",
+      "confirmPasswdChange": "Are you sure to change Password?",
+      "logout": "Back to login page in 3s!!"
     },
     "zhCN": {
       "saveApply": "保存&应用",
       "reset": "恢复",
-      "errInForm": "配置有误，请重新检查!!"
+      "errInForm": "配置有误，请重新检查!!",
+      "confirmPasswdChange": "你确认要修改登入密码?",
+      "logout": "3秒后回到登录页面!!"
     }
   }
 </i18n>

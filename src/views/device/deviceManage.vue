@@ -67,7 +67,6 @@
   const popLoadFail = ref<boolean>(false);
   const popConfirmReboot = ref<boolean>(false);
   const popConfirmLoaddef = ref<boolean>(false);
-  const popConfirmPasswdChange = ref<boolean>(false);
   const popActionSuccess = ref<boolean>(false);
   const popActionFail = ref<boolean>(false);
   const inputOK = ref<boolean>(true);
@@ -190,7 +189,6 @@
   <msgPopupVue v-model:pop="popLoadFail" mode="Alert">{{tg('pageLoadErr')}}</msgPopupVue>
   <msgPopupVue v-model:pop="popConfirmReboot" mode="Confirm" @confirm-click="doAction('Reboot')">{{t('confirmReboot')}}</msgPopupVue>
   <msgPopupVue v-model:pop="popConfirmLoaddef" mode="Confirm" @confirm-click="doAction('loadDef')">{{t('confirmLoadDef')}}</msgPopupVue>
-  <msgPopupVue v-model:pop="popConfirmPasswdChange" mode="Confirm">{{t('confirmPasswdChange')}}</msgPopupVue>
   <msgPopupVue v-model:pop="popActionSuccess" mode="Alert">{{t('actionSuccess')}}</msgPopupVue>
   <msgPopupVue v-model:pop="popActionFail" mode="Alert">{{t('actionFail')}}</msgPopupVue>
 </template>
@@ -208,7 +206,6 @@
       "webpasswd": "Login Password",
       "confirmLoadDef": "Are you sure to reset device?",
       "confirmReboot": "Are you sure to reboot device?",
-      "confirmPasswdChange": "Are you sure to change Password?",
       "actionSuccess": "Operation successful, Logout in 3s",
       "actionFail": "Operation fail, please try again!!",
       "btnReboot": "Reboot",
@@ -225,7 +222,6 @@
       "webpasswd": "登录密码",
       "confirmLoadDef": "您确认要恢复出厂配置?",
       "confirmReboot": "您确认要重启设备?",
-      "confirmPasswdChange": "你确认要修改登入密码?",
       "actionSuccess": "执行成功, 3秒后回到登录页面",
       "actionFail": "执行失败，请重试!!",
       "btnReboot": "重启",
