@@ -2,7 +2,7 @@
   import { ref, reactive, watch, computed, onBeforeMount } from 'vue';
   // @ts-ignore
   import { useI18n } from 'vue-i18n';
-  import { inputValidate, strObj, INPUT_CHECK, SELECT } from '@/utils';
+  import { inputValidate, strObj, INPUT_CHECK, SELECT, WIFI_MODE } from '@/utils';
   import { getSettings, wnbPing, RET } from '@/wnbCom';
   import { lanSettingsData, lanSettings } from '@/assets/commonSettings.ts';
   import { useDashboardStore, useFormDataStore } from '@/store';
@@ -28,6 +28,7 @@
   const popAuthFail = ref<boolean>(false);
   const popLoadFail = ref<boolean>(false);
   const inputOK = ref<boolean>(true);
+  const disableIPModeSelect = ref<boolean>(false);
   const showInputErrMsg: strObj = reactive({
     ipaddr: '',
     netmask: '',
@@ -69,6 +70,24 @@
       } else {
         popLoadFail.value = true;
       }
+    }
+    // Lock IP mode to DHCP if device in APSTA mode
+    // should be in store as landing page is overview
+    if ('wifiBasic' in formDataStore.dataStore) {
+      if (formDataStore.dataStore.wifiBasic.wifi_mode === WIFI_MODE.APSTA)
+        disableIPModeSelect.value = true;
+    }
+  });
+
+  const dhcpc_en = computed({
+    get() {
+      if (disableIPModeSelect.value)
+        return SELECT.ENABLE;
+      else 
+        return settingReactive.value.dhcpc_en;
+    },
+    set(newVal) {
+      settingReactive.value.dhcpc_en = newVal;
     }
   });
 
@@ -194,7 +213,7 @@
   });
 
   const showDHCPD = computed(() => {
-    if (dashboardStore.dhcpdEn && settingReactive.value.dhcpc_en === SELECT.DISABLE)
+    if (dashboardStore.dhcpdEn && dhcpc_en.value === SELECT.DISABLE)
       return true;
     else
       return false;
@@ -212,12 +231,12 @@
         <legend>{{t('ip')}}</legend>
         <div class="ctrl-group">
           <label for="dhcpClient">{{t('ipMode')}}</label>
-          <select id="dhcpClient" v-model="settingReactive.dhcpc_en">
+          <select id="dhcpClient" v-model="dhcpc_en" :disabled="disableIPModeSelect">
             <option :value="SELECT.DISABLE">{{t('static')}}</option>
             <option :value="SELECT.ENABLE">DHCP</option>
           </select>
         </div>
-        <div v-if="settingReactive.dhcpc_en === SELECT.DISABLE">
+        <div v-if="dhcpc_en === SELECT.DISABLE">
           <div class="ctrl-group">
             <label for="ipaddr">{{t('ipaddr')}}</label>
             <input type="text" id="ipaddr" v-model.trim="settingReactive.ipaddr" />
@@ -235,7 +254,7 @@
           </div>
         </div>
       </fieldset>
-      <fieldset v-if="settingReactive.dhcpc_en === SELECT.DISABLE && showDHCPD">
+      <fieldset v-if="showDHCPD">
         <legend>{{t('dhcpd')}}</legend>
         <div class="ctrl-group">
           <label for="dhcpServer">{{t('server')}}</label>
