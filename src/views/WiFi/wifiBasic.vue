@@ -165,6 +165,8 @@
     if (selected.encrypt === true) {
       settingReactive.value.wifi_keymgmt = KEY_MGMT.PSK;
       settingReactive.value.wifi_passwd = '';
+    } else {
+      settingReactive.value.wifi_keymgmt = KEY_MGMT.NONE;
     }
   }
   
