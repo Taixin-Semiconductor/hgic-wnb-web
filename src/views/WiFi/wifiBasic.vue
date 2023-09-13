@@ -75,9 +75,11 @@
     },
     set(newVal) {
       settingReactive.value.wifi_ssid = newVal;
-      if (settingReactive.value.wifi_mode === WIFI_MODE.APSTA) {
-        settingReactive.value.wifi_r_ssid = newVal + '_Ext';
-      }
+      // sync repeater SSID no matter what mode is selected
+      settingReactive.value.wifi_r_ssid = newVal + '_Ext';
+      //if (settingReactive.value.wifi_mode === WIFI_MODE.APSTA) {
+      //  settingReactive.value.wifi_r_ssid = newVal + '_Ext';
+      //}
     }
   });
 
