@@ -158,6 +158,7 @@ export const objectUtils = {
 /* ------------------------------------------------- */
 /* Input value validation */
 
+
 function isSSID(ssid: string): INPUT_CHECK {
   if (ssid.length < 1)
     return INPUT_CHECK.EMPTY;
@@ -167,10 +168,12 @@ function isSSID(ssid: string): INPUT_CHECK {
     return INPUT_CHECK.OK;
 }
 
+const enNumRegex = new RegExp('^[a-zA-Z0-9]+$');
+
 function isPSK(psk: string): INPUT_CHECK {
   if (psk.length < 1)
     return INPUT_CHECK.EMPTY;
-  else if (psk.length > 32)
+  else if (psk.length > 32 || !enNumRegex.test(psk))
     return INPUT_CHECK.INVALID;
   else
     return INPUT_CHECK.OK;
@@ -220,16 +223,23 @@ function isMacAddr(mac: string): INPUT_CHECK {
     return INPUT_CHECK.OK;
 }
 
+const enRegex = new RegExp('^[a-z]+$');
+
 function isHostname(hostname: string): INPUT_CHECK {
   if (hostname.length < 1)
     return INPUT_CHECK.EMPTY;
   if (hostname.length > 8)
     return INPUT_CHECK.INVALID;
   let spiltedHost = hostname.split('.');
-  if (spiltedHost.length !== 2)
+  if (spiltedHost.length === 2) {
+    if (spiltedHost[0].length < 1 || spiltedHost[1].length < 2 ||
+      !enNumRegex.test(spiltedHost[0]) || !enRegex.test(spiltedHost[1]))
+      return INPUT_CHECK.INVALID;
+    else
+      return INPUT_CHECK.OK;
+  } else {
     return INPUT_CHECK.INVALID;
-  else
-    return INPUT_CHECK.OK;
+  }
 }
 
 export const inputValidate = {
