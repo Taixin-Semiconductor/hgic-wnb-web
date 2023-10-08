@@ -9,7 +9,6 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "fetch-retry": "^5.0.6",
     "normalize.css": "^8.0.1",
     "pinia": "^2.1.4",
     "vue": "^3.2.45",
