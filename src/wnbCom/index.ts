@@ -8,6 +8,28 @@ const US = String.fromCharCode(31);
 const GS = String.fromCharCode(29);
 
 /**
+ * Wrapper for fetch API with timeout
+ * @param  {RequestInfo |    URL}         input fetch's input
+ * @param  {RequestInit}    init fetch's resp init option
+ * @return {Promise}             null if timeout, standard fetch resp if OK
+ */
+async function fetchTimeOut(input: RequestInfo | URL, init?: RequestInit): Promise<Response | null> {
+  const abortController = new AbortController();
+  const { signal } = abortController;
+  const fetchPromise = fetch(input, { ...init, signal });
+  const timer = setTimeout(() => abortController.abort(), 5000);
+
+  try {
+    const resp = await fetchPromise;
+    clearTimeout(timer);
+    return resp;
+  } catch {
+    clearTimeout(timer);
+    return null;
+  }
+}
+
+/**
  * WNB Fetch Options
  */
 export class fetchOptions implements RequestInit {
@@ -28,7 +50,7 @@ export class fetchOptions implements RequestInit {
  * WNBCom Return status
  */
 export const enum RET {
-  OK, FAIL, AUTH_FAIL
+  OK, FAIL, AUTH_FAIL, TIME_OUT
 }
 
 /**
@@ -47,8 +69,13 @@ interface authorizationRet {
 export async function authorization(passwd: string): Promise<authorizationRet> {
   const encoder = new TextEncoder();
   const encodedPasswd = (encoder.encode(passwd) as unknown as Array<number>).map(e => e.toString(16)).join('');
-  const resp = await fetch(authPath, new fetchOptions(encodedPasswd, ''));
+  //const resp = await fetch(authPath, new fetchOptions(encodedPasswd, ''));
+  const resp = await fetchTimeOut(authPath, new fetchOptions(encodedPasswd, ''));
   var ret = {} as authorizationRet;
+  if (!resp) {
+    ret.state = RET.TIME_OUT;
+    return ret;
+  }
   if (resp.ok) {
     try {
       ret.authToken = await resp.text();
@@ -70,7 +97,10 @@ export async function authorization(passwd: string): Promise<authorizationRet> {
  * @return {Promise<RET>}           Response Status
  */
 export async function wnbPing(authToken: string): Promise<RET> {
-  const resp = await fetch(settingsPath, new fetchOptions('', authToken));
+  //const resp = await fetch(settingsPath, new fetchOptions('', authToken));
+  const resp = await fetchTimeOut(settingsPath, new fetchOptions('', authToken));
+  if (!resp)
+    return RET.TIME_OUT;
   if (resp.ok)
     return RET.OK;
   else if (resp.status === 401)
@@ -104,8 +134,14 @@ interface settingsRet {
  * @return {Promise<settingsRet>}               Return data
  */
 export async function getSettings(settingList: readonly string[], authToken: string): Promise<settingsRet> {
-  const resp = await fetch(settingsPath, new fetchOptions(array2StringGet(settingList), authToken));
+  //const resp = await fetch(settingsPath, new fetchOptions(array2StringGet(settingList), authToken));
+  const resp = await fetchTimeOut(settingsPath, new fetchOptions(array2StringGet(settingList), authToken));
   var ret = {} as settingsRet;
+  if (!resp) {
+    ret.settings = {};
+    ret.state = RET.TIME_OUT;
+    return ret;
+  }
   if (resp.ok) {
     try {
       ret.settings = await resp.json();
@@ -129,8 +165,13 @@ export async function getSettings(settingList: readonly string[], authToken: str
  * @return {Promise<settingsRet>}               Return data
  */
 export async function applySettings(settingObject: strObj, authToken: string): Promise<settingsRet> {
-  const resp = await fetch(settingsPath, new fetchOptions(object2StringSet(settingObject), authToken));
+  //const resp = await fetch(settingsPath, new fetchOptions(object2StringSet(settingObject), authToken));
+  const resp = await fetchTimeOut(settingsPath, new fetchOptions(object2StringSet(settingObject), authToken));
   var ret = {} as settingsRet;
+  if (!resp) {
+    ret.state = RET.TIME_OUT;
+    return ret;
+  }
   if (resp.ok) {
     ret.state = RET.OK
   } else if (resp.status === 401) {
@@ -147,8 +188,14 @@ interface sysInfoRet {
 }
 
 async function fetchSysInfo(cmd: string, authToken: string): Promise<sysInfoRet> {
-  const resp = await fetch(settingsPath, new fetchOptions(cmd, authToken));
+  //const resp = await fetch(settingsPath, new fetchOptions(cmd, authToken));
+  const resp = await fetchTimeOut(settingsPath, new fetchOptions(cmd, authToken));
   var ret = {} as sysInfoRet;
+  if (!resp) {
+    ret.textStr = '';
+    ret.state = RET.TIME_OUT;
+    return ret;
+  }
   if (resp.ok) {
     try  {
       ret.textStr = await resp.text();
@@ -299,9 +346,14 @@ interface scanListRet {
  * @return {Promise<scanListRet>}           Return Data
  */
 export async function fetchScanList(authToken: string): Promise<scanListRet> {
-  const resp1 = await fetch(settingsPath, new fetchOptions('scanap', authToken));
+  //const resp1 = await fetch(settingsPath, new fetchOptions('scanap', authToken));
+  const resp1 = await fetchTimeOut(settingsPath, new fetchOptions('scanap', authToken))
   var ret = {} as scanListRet;
   ret.scanList = new Array();
+  if (!resp1) {
+    ret.state = RET.TIME_OUT;
+    return ret;
+  }
   if (resp1.ok) {
     await new Promise((Tout) => setTimeout(Tout, 5000));
     const resp2 = await fetchSysInfo('scanlist', authToken);
@@ -432,7 +484,10 @@ export async function clientList(authToken: string) {
 }
 
 async function deviceCommand(cmd: string, authToken: string): Promise<RET> {
-  const resp = await fetch(settingsPath, new fetchOptions(cmd, authToken));
+  //const resp = await fetch(settingsPath, new fetchOptions(cmd, authToken));
+  const resp = await fetchTimeOut(settingsPath, new fetchOptions(cmd, authToken));
+  if (!resp)
+    return RET.TIME_OUT;
   if (resp.ok)
     return RET.OK;
   else if (resp.status === 401)

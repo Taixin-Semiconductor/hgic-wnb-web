@@ -115,7 +115,7 @@
       "Status": "状态",
       "setupHelper": "设置向导",
       "LAN": "网络配置",
-      "WiFiBasic": "WiFi",
+      "WiFiBasic": "WiFi配置",
       "WiFiAdvanced": "高级配置",
       "DeviceManagement": "设备管理",
       "DeviceUpgrade": "设备升级",

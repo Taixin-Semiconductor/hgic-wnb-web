@@ -49,6 +49,8 @@
     if (resp === RET.AUTH_FAIL) {
       popAuthFail.value = true;
       logoutIn3s();
+    } else if (resp !== RET.OK) {
+      popLoadFail.value = true;
     }
   }, 300000);
 
@@ -181,7 +183,7 @@
   <div class="content">
     <form>
       <fieldset>
-        <legend>WiFi</legend>
+        <legend>{{t('header')}}</legend>
         <div class="ctrl-group">
           <label for="mode">{{t('WiFiMode')}}</label>
           <select id="mode" v-model="settingReactive.wifi_mode" @change="modeChange">
@@ -244,7 +246,7 @@
       "hideSSID": "Hide SSID"
     },
     "zhCN": {
-      "header": "基础无线配置",
+      "header": "无线基础配置",
       "WiFiMode": "WiFi模式",
       "WiFiScanner": "热点扫描",
       "btnScanner": "进入扫描",

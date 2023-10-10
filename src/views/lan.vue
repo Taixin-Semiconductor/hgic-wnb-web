@@ -53,6 +53,8 @@
     if (resp === RET.AUTH_FAIL) {
       popAuthFail.value = true;
       logoutIn3s();
+    } else if (resp !== RET.OK) {
+      popLoadFail.value = true;
     }
   }, 300000);
 
@@ -305,7 +307,7 @@
 <i18n lang="json">
   {
     "enUS": {
-      "header": "Local Network Configuration",
+      "header": "Network Configuration",
       "ip": "Device IP",
       "ipMode": "Device IP Mode",
       "static": "Static",
@@ -322,7 +324,7 @@
       "dns2": "DNS2"
     },
     "zhCN": {
-      "header": "本地网络配置",
+      "header": "网络配置",
       "ip": "设备IP地址",
       "ipMode": "IP模式",
       "static": "静态",

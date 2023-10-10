@@ -46,6 +46,8 @@
     if (resp === RET.AUTH_FAIL) {
       popAuthFail.value = true;
       logoutIn3s();
+    } else if (resp !== RET.OK) {
+      popLoadFail.value = true;
     }
   }, 300000);
 
@@ -111,7 +113,7 @@
   <div class="content">
     <form>
       <fieldset>
-        <legend>{{t('wifiAdv')}}</legend>
+        <legend>{{t('header')}}</legend>
         <div class="ctrl-group">
           <label for="channel">{{t('channel')}}</label>
           <select id="channel" v-model="settingReactive.wifi_chan">
@@ -160,7 +162,6 @@
   {
     "enUS": {
       "header": "Advanced WiFi Settings",
-      "wifiAdv": "WiFi Advanced",
       "channel": "Channel",
       "txMCS": "Tx MCS",
       "bssbw": "Bandwidth",
@@ -170,8 +171,7 @@
       "bssMaxIdle": "BSS Max Idle"
     },
     "zhCN": {
-      "header": "高级无线配置",
-      "wifiAdv": "WiFi高级",
+      "header": "无线高级配置",
       "channel": "信道",
       "txMCS": "发送MCS",
       "bssbw": "带宽",
