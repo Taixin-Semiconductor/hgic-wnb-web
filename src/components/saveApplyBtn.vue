@@ -86,9 +86,9 @@
       toConfirmApply = false;
       if (props.inputChecked) {
         diffConfig = objectDiff(formDataStore.dataStore[props.whichSettings] as unknown as strObj, settingToApply.value);
-        if (dashboardStore.inited === false) {
+        if (dashboardStore.deviceConfig.cfgInitFlag === false) {
           Object.assign(diffConfig, { cfg_init: '1' });
-          dashboardStore.inited = true;
+          dashboardStore.deviceConfig.cfgInitFlag = true;
         }
         // Check apply setting type, to determine wherever to restart wireless
         // also check if apply confirmation is require

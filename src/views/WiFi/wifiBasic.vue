@@ -3,8 +3,7 @@
   // @ts-ignore
   import { useI18n } from 'vue-i18n';
   import { WIFI_MODE, KEY_MGMT, inputValidate, strObj, INPUT_CHECK, SELECT } from '@/utils';
-  import { getSettings, RET, wnbPing, type apInfoClass } from '@/wnbCom';
-  import { wifiBasicSettingsData, wifiBasicSettings } from '@/assets/commonSettings.ts';
+  import { RET, wnbPing, loadPageData, type apInfoClass } from '@/wnbCom';
   import { useFormDataStore, useDashboardStore } from '@/store';
   import { isAuthenticated } from '@/router';
   import { useRouter } from 'vue-router';
@@ -23,6 +22,13 @@
   const formDataStore = useFormDataStore();
   const dashboardStore = useDashboardStore();
   const router = useRouter();
+
+  const wifiBasicSettingsData =
+  ['wifi_mode', 'wifi_keymgmt', 'wifi_ssid', 'wifi_passwd', 'wifi_r_ssid', 'wifi_r_keymgmt', 'wifi_r_passwd', 'wifi_ap_hide'] as const;
+
+  export type wifiBasicSettings = {
+    [key in typeof wifiBasicSettingsData[number]]: string;
+  }
 
   const settingReactive = ref<wifiBasicSettings>({} as wifiBasicSettings);
 
@@ -54,6 +60,18 @@
     }
   }, 300000);
 
+  onBeforeMount(async () => await loadPageData({
+    authToken: dashboardStore.authToken,
+    settingList: wifiBasicSettingsData,
+    storeName: 'wifiBasic',
+    store: formDataStore.dataStore,
+    dataRef: settingReactive,
+    loadFail: popLoadFail,
+    authFail: popAuthFail,
+    logOutFn: logoutIn3s
+  }));
+
+/*
   onBeforeMount(async () => {
     if ('wifiBasic' in formDataStore.dataStore) {
       Object.assign(settingReactive.value, formDataStore.dataStore['wifiBasic']);
@@ -70,7 +88,7 @@
       }
     }
   });
-
+*/
   const ssid = computed({
     get() {
       return settingReactive.value.wifi_ssid;
@@ -174,6 +192,20 @@
     }
   }
   
+  const showModeSelect = computed(() => {
+    if (dashboardStore.deviceConfig.fixWiFiMode)
+      return false;
+    else
+      return true;
+  });
+
+  const showScanner = computed(() => {
+    if (dashboardStore.deviceConfig.fixWiFiMode && settingReactive.value.wifi_mode === WIFI_MODE.AP)
+      return false;
+    else
+      return true;
+  });
+
 </script>
 
 <template>
@@ -184,7 +216,7 @@
     <form>
       <fieldset>
         <legend>{{t('header')}}</legend>
-        <div class="ctrl-group">
+        <div class="ctrl-group" v-if="showModeSelect">
           <label for="mode">{{t('WiFiMode')}}</label>
           <select id="mode" v-model="settingReactive.wifi_mode" @change="modeChange">
             <option :value="WIFI_MODE.APSTA">{{tg('wifiModeAPSTA')}}</option>
@@ -192,7 +224,7 @@
             <option :value="WIFI_MODE.STA">{{tg('wifiModeSTA')}}</option>
           </select>
         </div>
-        <div class="ctrl-group">
+        <div class="ctrl-group" v-if="showScanner">
           <label>{{t('WiFiScanner')}}</label>
           <input type="button" :value="t('btnScanner')" @click="popWiFiScanner = true" />
           <span class="msg-help" v-if="settingReactive.wifi_mode !== WIFI_MODE.AP">{{t('scannerHelpMsg')}}</span>

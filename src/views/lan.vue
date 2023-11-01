@@ -3,8 +3,7 @@
   // @ts-ignore
   import { useI18n } from 'vue-i18n';
   import { inputValidate, strObj, INPUT_CHECK, SELECT, WIFI_MODE } from '@/utils';
-  import { getSettings, wnbPing, RET } from '@/wnbCom';
-  import { lanSettingsData, lanSettings } from '@/assets/commonSettings.ts';
+  import { wnbPing, loadPageData, RET } from '@/wnbCom';
   import { useDashboardStore, useFormDataStore } from '@/store';
   import { isAuthenticated } from '@/router';
   import { useRouter } from 'vue-router';
@@ -22,6 +21,14 @@
   const dashboardStore = useDashboardStore();
   const formDataStore = useFormDataStore();
   const router = useRouter();
+
+  const lanSettingsData =
+  ['dhcpc_en', 'dhcpd_en', 'ipaddr', 'netmask', 'gw_ip', 'dhcp_startip', 'dhcp_endip', 'dhcp_router', 'dhcp_lease_time',
+    'dhcp_dns1', 'dhcp_dns2'] as const;
+
+  export type lanSettings = {
+    [key in typeof lanSettingsData[number]]: string;
+  }
 
   const settingReactive = ref<lanSettings>({} as lanSettings);
 
@@ -59,6 +66,26 @@
   }, 300000);
 
   onBeforeMount(async () => {
+    loadPageData({
+      authToken: dashboardStore.authToken,
+      settingList: lanSettingsData,
+      storeName: 'lan',
+      store: formDataStore.dataStore,
+      dataRef: settingReactive,
+      loadFail: popLoadFail,
+      authFail: popAuthFail,
+      logOutFn: logoutIn3s
+    });
+    // Lock IP mode to DHCP if device in APSTA mode
+    // should be in store as landing page is overview
+    if ('wifiBasic' in formDataStore.dataStore) {
+      if (formDataStore.dataStore.wifiBasic.wifi_mode === WIFI_MODE.APSTA)
+        disableIPModeSelect.value = true;
+    }
+  });
+
+/*
+  onBeforeMount(async () => {
     if ('lan' in formDataStore.dataStore) {
       Object.assign(settingReactive.value, formDataStore.dataStore['lan']);
     } else {
@@ -80,13 +107,14 @@
         disableIPModeSelect.value = true;
     }
   });
+*/
 
   const dhcpc_en = computed({
     get() {
       if (disableIPModeSelect.value)
         return SELECT.ENABLE;
       else 
-        return settingReactive.value.dhcpc_en;
+      return settingReactive.value.dhcpc_en;
     },
     set(newVal) {
       settingReactive.value.dhcpc_en = newVal;
@@ -170,17 +198,17 @@
       break;
     }
     switch (inputValidate.isPrivateIpv4(settingReactive.value.dhcp_router)) {
-      case INPUT_CHECK.OK:
-        showInputErrMsg.router = '';
-        break;
-      case INPUT_CHECK.EMPTY:
-        showInputErrMsg.router = tg('emptyInput');
-        errs++;
-        break;
-      case INPUT_CHECK.INVALID:
-        showInputErrMsg.router = tg('invalidInput');
-        errs++;
-        break;
+    case INPUT_CHECK.OK:
+      showInputErrMsg.router = '';
+      break;
+    case INPUT_CHECK.EMPTY:
+      showInputErrMsg.router = tg('emptyInput');
+      errs++;
+      break;
+    case INPUT_CHECK.INVALID:
+      showInputErrMsg.router = tg('invalidInput');
+      errs++;
+      break;
     }
     switch (inputValidate.isIpv4(settingReactive.value.dhcp_dns1)) {
     case INPUT_CHECK.OK:
@@ -215,7 +243,7 @@
   });
 
   const showDHCPD = computed(() => {
-    if (dashboardStore.dhcpdEn && dhcpc_en.value === SELECT.DISABLE)
+    if (dashboardStore.deviceConfig.sysAppDHCPD && dhcpc_en.value === SELECT.DISABLE)
       return true;
     else
       return false;

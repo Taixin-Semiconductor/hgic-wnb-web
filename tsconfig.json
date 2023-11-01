@@ -25,6 +25,6 @@
     "paths": { "@/*": ["./src/*"] }
   },
   "include": ["src/**/*.ts", "src/**/*.d.ts", "src/**/*.tsx", "src/**/*.vue"],
-  "exclude": ["src/views/setupHelper/*.vue"],
+  "exclude": ["src/views/setupHelper/*.vue", "src/views/status/*NotInUse.vue"],
   "references": [{ "path": "./tsconfig.node.json" }]
 }

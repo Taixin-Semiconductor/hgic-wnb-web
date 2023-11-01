@@ -1,4 +1,6 @@
-import { type strObj } from "@/utils";
+import { strObj, WIFI_MODE } from "@/utils";
+import { Ref } from 'vue'; 
+import { formDataStore } from '@/store';
 
 const settingsPath = '/post.action';
 const firmwareUploadPath = '/fwupg.data';
@@ -158,6 +160,36 @@ export async function getSettings(settingList: readonly string[], authToken: str
 }
 
 /**
+ * Common Function for getting page Data
+ * @param {() => void}} dataSet Variable group
+ */
+export async function loadPageData(dataSet: {
+  authToken: string,
+  settingList: readonly string[],
+  storeName: string,
+  store: formDataStore,
+  dataRef: Ref<any>,
+  loadFail: Ref<boolean>,
+  authFail: Ref<boolean>,
+  logOutFn: () => void
+}) {
+  if (dataSet.storeName in dataSet.store) {
+    Object.assign(dataSet.dataRef.value, dataSet.store[dataSet.storeName]);
+  } else {
+    const resp = await getSettings(dataSet.settingList, dataSet.authToken);
+    if (resp.state === RET.OK) {
+      Object.assign(dataSet.store, { [dataSet.storeName]: { ...resp.settings }});
+      Object.assign(dataSet.dataRef.value, { ...resp.settings });
+    } else if (resp.state === RET.AUTH_FAIL) {
+      dataSet.authFail.value = true;
+      dataSet.logOutFn();
+    } else {
+      dataSet.loadFail.value = true;
+    }
+  }
+}
+
+/**
  * Apply settings to WNB device
  * @param  {strObj}               settingObject Settings Object
  * @param  {strObj}
@@ -207,6 +239,51 @@ async function fetchSysInfo(cmd: string, authToken: string): Promise<sysInfoRet>
     ret.state = RET.AUTH_FAIL;
   } else {
     ret.state = RET.FAIL;
+  }
+  return ret;
+}
+
+/**
+ * Device config class
+ */
+export class deviceConfigClass {
+  cfgInitFlag: boolean;
+  wifiMode: WIFI_MODE;
+  sysAppDHCPD: boolean;
+  fixWiFiMode: boolean;
+  noAdvWebCfg: boolean;
+  constructor (cfgInitFlag: boolean, wifiMode: WIFI_MODE, sysAppDHCPD: boolean, fixWiFiMode: boolean, noAdvWebCfg: boolean) {
+    this.cfgInitFlag = cfgInitFlag;
+    this.wifiMode = wifiMode;
+    this.sysAppDHCPD = sysAppDHCPD;
+    this.fixWiFiMode = fixWiFiMode;
+    this.noAdvWebCfg = noAdvWebCfg;
+  }
+}
+
+interface deviceConfigRet {
+  deviceConfig: deviceConfigClass;
+  state: RET;
+}
+
+export async function deviceConfig(authToken: string): Promise<deviceConfigRet> {
+  const resp = await fetchSysInfo('device_cfg', authToken);
+  var ret = {} as deviceConfigRet;
+  ret.state = resp.state;
+  if (resp.state === RET.OK) {
+    if (resp.textStr.length === 0) {
+      // No data, put some default value in
+      ret.deviceConfig = new deviceConfigClass(false, WIFI_MODE.AP, true, false, false);
+      return ret;
+    }
+    var deviceConfig = resp.textStr.split(US);
+    ret.deviceConfig = new deviceConfigClass(
+      deviceConfig[0] === '1' ? true : false,
+      deviceConfig[1] as WIFI_MODE,
+      deviceConfig[2] === '1' ? true : false,
+      deviceConfig[3] === '1' ? true : false,
+      deviceConfig[4] === '1' ? true : false
+      );
   }
   return ret;
 }

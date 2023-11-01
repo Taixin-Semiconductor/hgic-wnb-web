@@ -5,7 +5,7 @@
   import { useDashboardStore, useFormDataStore } from '@/store';
   import { isAuthenticated } from '@/router';
   import { useRouter } from 'vue-router';
-  import { getSettings, reboot, loadDef, wnbPing, RET } from '@/wnbCom';
+  import { reboot, loadDef, wnbPing, loadPageData, RET } from '@/wnbCom';
   import { inputValidate, INPUT_CHECK, strObj } from '@/utils';
   import msgPopupVue from '@/components/msgPopup.vue';
   import saveApplyBtnVue from '@/components/saveApplyBtn.vue';
@@ -48,6 +48,18 @@
     }
   }, 300000);
 
+  onBeforeMount(async () => loadPageData({
+    authToken: dashboardStore.authToken,
+    settingList: deviceSettingData,
+    storeName: 'deviceManage',
+    store: formDataStore.dataStore,
+    dataRef: settingReactive,
+    loadFail: popLoadFail,
+    authFail: popAuthFail,
+    logOutFn: logoutIn3s
+  }));
+
+/*
   onBeforeMount(async () => {
     if ('deviceManage' in formDataStore.dataStore) {
       Object.assign(settingReactive.value, formDataStore.dataStore['deviceManage']);
@@ -64,6 +76,7 @@
       }
     }
   });
+*/
 
   const popAuthFail = ref<boolean>(false);
   const popLoadFail = ref<boolean>(false);

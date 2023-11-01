@@ -4,10 +4,21 @@
   import { useI18n } from 'vue-i18n';
   import { useRouter } from 'vue-router';
   import { isAuthenticated } from '@/router';
-  import { authorization, wnbPing, getSettings, RET } from '@/wnbCom';
+  import { authorization, wnbPing, deviceConfig, RET } from '@/wnbCom';
   import { useDashboardStore } from '@/store';
 
   const dashboardStore = useDashboardStore();
+
+  async function getDeviceConfig() {
+    const resp = await deviceConfig(dashboardStore.authToken);
+    if (resp.state === RET.OK) {
+      Object.assign(dashboardStore.deviceConfig, resp.deviceConfig);
+      return true;
+    } else {
+      msgWarn.value = t('ConnErr');
+      return false;
+    }
+  }
 
   onBeforeMount(async () => {
     const storedAuthToken = localStorage.getItem('authToken');
@@ -36,6 +47,7 @@
   const loginPasswd = ref<string>('');
   const msgWarn = ref<string>('');
 
+/* Old Method, now use the new API
   const deviceConfigData = ['sys_app_dhcpd', 'cfg_init', 'gmac_en'] as const;
 
   // Get deviceHW Config
@@ -60,7 +72,7 @@
       return false;
     }
   }
-
+*/
   async function loginAction() {
     const ret = await authorization(loginPasswd.value);
     if (ret.state === RET.OK) {

@@ -1,8 +1,10 @@
 <script setup lang="ts">
-  import { ref } from 'vue';
+  import { ref, computed } from 'vue';
   import { RouterLink } from 'vue-router';
   import { isAuthenticated } from '@/router';
   import { useRouter } from 'vue-router';
+  import { useDashboardStore } from '@/store';
+  import { WIFI_MODE } from '@/utils';
   // @ts-ignore
   import { useI18n } from 'vue-i18n';
   import msgPopupVue from './msgPopup.vue';
@@ -30,6 +32,14 @@
 
   const router = useRouter();
   const popConfirmLogout = ref<boolean>(false);
+  const dashboardStore = useDashboardStore();
+
+  const showLAN = computed(() => {
+    if (dashboardStore.deviceConfig.fixWiFiMode === true && dashboardStore.deviceConfig.wifiMode === WIFI_MODE.APSTA)
+      return false;
+    else
+      return true;
+  });
 
   function logout() {
     isAuthenticated.value = false;
@@ -50,7 +60,7 @@
             {{t('setupHelper')}}
           </RouterLink>
         </li>-->
-        <li class="menu-item item-divided">
+        <li class="menu-item item-divided" v-if="showLAN">
           <RouterLink class="menu-link" :to="{ name: 'LAN' }">
             <Icon><SettingsEthernetOutlined /></Icon>
             {{t('LAN')}}
@@ -62,7 +72,7 @@
             {{t('WiFiBasic')}}
           </RouterLink>
         </li>
-        <li class="menu-item">
+        <li class="menu-item" v-if="!dashboardStore.deviceConfig.noAdvWebCfg">
           <RouterLink class="menu-link" :to="{ name: 'WiFiAdvanced'}">
             <Icon><WifiOutlined /></Icon>
             {{t('WiFiAdvanced')}}

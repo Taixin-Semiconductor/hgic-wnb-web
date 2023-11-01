@@ -3,9 +3,8 @@
   // @ts-ignore
   import { useI18n } from 'vue-i18n';
   import { getSettings, connStat, RET, type connStatClass } from '@/wnbCom';
-  import { lanSettings, lanSettingsData, wifiBasicSettings, wifiBasicSettingsData } from '@/assets/commonSettings';
   import { WIFI_MODE, KEY_MGMT, SELECT } from '@/utils';
-  import { useDashboardStore, useFormDataStore } from '@/store';
+  import { useDashboardStore } from '@/store';
   import { isAuthenticated } from '@/router';
   import { useRouter } from 'vue-router';
   import msgPopupVue from '@/components/msgPopup.vue';
@@ -24,17 +23,15 @@
     useScope: 'global'
   });
 
-  const pollData = ['s_ipaddr', 's_netmask', 's_gw_ip', 'uptime', 'fwver'] as const;
+  const pollData = ['s_ipaddr', 's_netmask', 's_gw_ip', 'uptime', 'fwver',
+    'dhcpc_en', 'wifi_mode', 'wifi_ssid', 'wifi_r_ssid', 'wifi_keymgmt'] as const;
 
   type poll = {
     [key in typeof pollData[number]]: string
   }
   const dashboardStore = useDashboardStore();
-  const formDataStore = useFormDataStore();
   const router = useRouter();
 
-  const wifiSettingReactive = reactive({} as wifiBasicSettings);
-  const lanSettingsReactive = reactive({} as lanSettings);
   const statusPoll = reactive({} as poll);
   const connStatDisplay = reactive({} as connStatClass);
 
@@ -72,36 +69,7 @@
     }
   }
 
-  onBeforeMount(async() => {
-    // get Settings from Lan
-    if ('lan' in formDataStore.dataStore) {
-      Object.assign(lanSettingsReactive, formDataStore.dataStore['lan']);
-    } else {
-      const resp = await getSettings(lanSettingsData, dashboardStore.authToken);
-      if (resp.state === RET.OK) {
-        Object.assign(formDataStore.dataStore, { lan: { ...resp.settings } });
-        Object.assign(lanSettingsReactive, resp.settings);
-      } else if (resp.state === RET.AUTH_FAIL) {
-        popAuthFail.value = true;
-        logoutIn3s();
-      } else {
-        popLoadFail.value = true;
-      }
-    }
-    if ('wifiBasic' in formDataStore.dataStore) {
-      Object.assign(wifiSettingReactive, formDataStore.dataStore['wifiBasic']);
-    } else {
-      const resp = await getSettings(wifiBasicSettingsData, dashboardStore.authToken);
-      if (resp.state === RET.OK) {
-        Object.assign(formDataStore.dataStore, { wifiBasic: { ...resp.settings } });
-        Object.assign(wifiSettingReactive, resp.settings);
-      } else if (resp.state === RET.AUTH_FAIL) {
-        popAuthFail.value = true;
-        logoutIn3s();
-      } else {
-        popLoadFail.value = true;
-      }
-    }
+  onBeforeMount(async () => {
     await getPollData();
     await pollConnState();
   });
@@ -113,14 +81,14 @@
   }, 60000);
 
   const ipMode = computed(() => {
-    if (lanSettingsReactive.dhcpc_en === SELECT.ENABLE)
+    if (statusPoll.dhcpc_en === SELECT.ENABLE || statusPoll.wifi_mode === WIFI_MODE.APSTA)
       return t('ipDHCP');
     else
       return t('ipStatic');
   });
 
   const wifiOpmode = computed(() => {
-    switch (wifiSettingReactive.wifi_mode) {
+    switch (statusPoll.wifi_mode) {
     case WIFI_MODE.AP:
       return tg('wifiModeAP');
     case WIFI_MODE.STA:
@@ -146,32 +114,26 @@
   </table>
   <table>
     <thead><tr><th colspan="2"><Icon><SettingsEthernetOutlined /></Icon>{{t('LAN')}}</th></tr></thead>
-    <tbody v-if="lanSettingsReactive.dhcpc_en === SELECT.ENABLE">
+    <tbody>
       <tr><td class="label">{{t('ipMode')}}</td><td class="data">{{ipMode}}</td></tr>
       <tr><td class="label">{{t('ipAddr')}}</td><td class="data">{{statusPoll.s_ipaddr}}</td></tr>
       <tr><td class="label">{{t('netmask')}}</td><td class="data">{{statusPoll.s_netmask}}</td></tr>
       <tr><td class="label">{{t('gwIP')}}</td><td class="data">{{statusPoll.s_gw_ip}}</td></tr>
-    </tbody>
-    <tbody v-else>
-      <tr><td class="label">{{t('ipMode')}}</td><td class="data">{{ipMode}}</td></tr>
-      <tr><td class="label">{{t('ipAddr')}}</td><td class="data">{{lanSettingsReactive.ipaddr}}</td></tr>
-      <tr><td class="label">{{t('netmask')}}</td><td class="data">{{lanSettingsReactive.netmask}}</td></tr>
-      <tr><td class="label">{{t('gwIP')}}</td><td class="data">{{lanSettingsReactive.gw_ip}}</td></tr>
     </tbody>
   </table>
   <table>
     <thead><tr><th colspan="2"><Icon><WifiOutlined /></Icon>{{t('WiFiInfo')}}</th></tr></thead>
     <tbody>
       <tr><td class="label">{{t('opMode')}}</td><td class="data">{{wifiOpmode}}</td></tr>
-      <tr><td class="label">SSID:</td><td class="data">{{wifiSettingReactive.wifi_ssid}}</td></tr>
-      <tr v-if="wifiSettingReactive.wifi_mode === WIFI_MODE.APSTA">
-        <td>{{t('rssid')}}</td><td>{{wifiSettingReactive.wifi_r_ssid}}</td>
+      <tr><td class="label">SSID:</td><td class="data">{{statusPoll.wifi_ssid}}</td></tr>
+      <tr v-if="statusPoll.wifi_mode === WIFI_MODE.APSTA">
+        <td>{{t('rssid')}}</td><td>{{statusPoll.wifi_r_ssid}}</td>
       </tr>
       <tr v-if="connStatDisplay.connected">
         <td class="label">{{t('signal')}}</td>
         <td class="data"><progress :value="signalStrength" max="100"></progress></td>
       </tr>
-      <tr><td class="label">{{t('keymgmt')}}</td><td class="data">{{wifiSettingReactive.wifi_keymgmt === KEY_MGMT.PSK ? 'WPA-PSK' : 'NONE'}}</td>
+      <tr><td class="label">{{t('keymgmt')}}</td><td class="data">{{statusPoll.wifi_keymgmt === KEY_MGMT.PSK ? 'WPA-PSK' : 'NONE'}}</td>
       </tr>
     </tbody>
   </table>

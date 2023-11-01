@@ -1,25 +1,25 @@
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
-import { WIFI_MODE } from '@/utils';
-import { strObj } from '@/utils';
+import { strObj, WIFI_MODE } from '@/utils';
+import { type deviceConfigClass } from '@/wnbCom';
 
 /**
  * Basic configuration data for dashboard, authToken, what functionality to be enable
  */
 export const useDashboardStore = defineStore('dashboard', () => {
   const authToken = ref<string>('');
-  const inited = ref<boolean>(false);
-  const dhcpdEn = ref<boolean>(false);
-  const gmacEn = ref<boolean>(false);
+  const deviceConfig = ref<deviceConfigClass>({} as deviceConfigClass);
 
-  return { authToken, inited, dhcpdEn, gmacEn }
+  return { authToken, deviceConfig }
 });
+
+export type formDataStore = {[index: string]: strObj};
 
 /**
  * Store getted form data, speed up page access
  */
 export const useFormDataStore = defineStore('formData', () => {
-  const dataStore = ref<{[index: string]: strObj}>({});
+  const dataStore = ref<formDataStore>({});
   return { dataStore }
 });
 

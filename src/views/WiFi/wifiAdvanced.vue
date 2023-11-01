@@ -2,7 +2,7 @@
   import { ref, computed, onBeforeMount } from 'vue';
   // @ts-ignore
   import { useI18n } from 'vue-i18n';
-  import { getSettings, wnbPing, RET } from '@/wnbCom';
+  import { wnbPing, loadPageData, RET } from '@/wnbCom';
   import { useDashboardStore, useFormDataStore } from '@/store';
   import { isAuthenticated } from '@/router';
   import { useRouter } from 'vue-router';
@@ -51,6 +51,18 @@
     }
   }, 300000);
 
+  onBeforeMount(async () => await loadPageData({
+    authToken: dashboardStore.authToken,
+    settingList: deviceSettingData,
+    storeName: 'wifiAdvanced',
+    store: formDataStore.dataStore,
+    dataRef: settingReactive,
+    loadFail: popLoadFail,
+    authFail: popAuthFail,
+    logOutFn: logoutIn3s
+  }));
+
+/*
   onBeforeMount(async () => {
     if ('wifiAdvanced' in formDataStore.dataStore) {
       Object.assign(settingReactive.value, formDataStore.dataStore['wifiAdvanced']);
@@ -67,6 +79,7 @@
       }
     }
   });
+*/
 
   const chListRender = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11'];
   function genChannelList(item: string) {
