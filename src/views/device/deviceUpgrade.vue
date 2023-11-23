@@ -42,8 +42,6 @@
     if (resp === RET.AUTH_FAIL) {
       popAuthFail.value = true;
       logoutIn3s();
-    } else if (resp !== RET.OK) {
-			popUploadFail.value = true;
     }
   }, 300000);
 

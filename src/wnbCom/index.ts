@@ -611,8 +611,6 @@ export function firmwareUpgrade(authToken: string, file: XMLHttpRequestBodyInit)
       ret.status(RET.OK);
     } else if (xhr.status === 401) {
       ret.status(RET.AUTH_FAIL);
-    } else {
-      ret.status(RET.FAIL);
     }
   }
   xhr.upload.onerror = () => {
