@@ -219,7 +219,7 @@
         <div class="ctrl-group" v-if="showModeSelect">
           <label for="mode">{{t('WiFiMode')}}</label>
           <select id="mode" v-model="settingReactive.wifi_mode" @change="modeChange">
-            <option :value="WIFI_MODE.APSTA">{{tg('wifiModeAPSTA')}}</option>
+            <option :value="WIFI_MODE.APSTA" v-if="!dashboardStore.deviceConfig.noAPSTAmode">{{tg('wifiModeAPSTA')}}</option>
             <option :value="WIFI_MODE.AP">{{tg('wifiModeAP')}}</option>
             <option :value="WIFI_MODE.STA">{{tg('wifiModeSTA')}}</option>
           </select>

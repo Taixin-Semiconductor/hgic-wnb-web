@@ -96,7 +96,7 @@
             <option value="zhCN">中文</option>
           </select>
         </li>
-        <li class="menu-item item-divided">
+        <li class="menu-item item-divided" v-if="!dashboardStore.deviceConfig.noWebAuth">
           <button @click="popConfirmLogout = true">
             <Icon><LogOutOutlined /></Icon>
             {{t('Logout')}}

@@ -21,21 +21,20 @@
   }
 
   onBeforeMount(async () => {
-    const storedAuthToken = localStorage.getItem('authToken');
-    if (storedAuthToken) {
-      const resp = await wnbPing(storedAuthToken);
-      if (resp === RET.OK) {
-        // Stored token still valid, jump to dashboard
-        isAuthenticated.value = true;
-        dashboardStore.authToken = storedAuthToken;
-        if (await getDeviceConfig())
-          router.push({ name: 'statusOverview' });
-      } else if (resp === RET.AUTH_FAIL) {
-        // Stored token no longer valid, delete it
-        localStorage.clear();
-      }
-    }
-  });
+    let localStorageAuthToken = localStorage.getItem('authToken');
+    // give AuthToken random value as firmware could have disable web auth
+    const storedAuthToken = localStorageAuthToken ? localStorageAuthToken : 'someRandomStuff';
+    const resp = await wnbPing(storedAuthToken);
+    if (resp === RET.OK) {
+      // Stored token still valid, jump to dashboard
+      isAuthenticated.value = true;
+      dashboardStore.authToken = storedAuthToken;
+      if (await getDeviceConfig())
+      router.push({ name: 'statusOverview' });
+    } else if (resp === RET.AUTH_FAIL) {
+      // Stored token no longer valid, delete it
+      localStorage.clear();
+    }});
 
   const router = useRouter();
 
@@ -47,32 +46,6 @@
   const loginPasswd = ref<string>('');
   const msgWarn = ref<string>('');
 
-/* Old Method, now use the new API
-  const deviceConfigData = ['sys_app_dhcpd', 'cfg_init', 'gmac_en'] as const;
-
-  // Get deviceHW Config
-  async function getDeviceConfig() {
-    const resp = await getSettings(deviceConfigData, dashboardStore.authToken);
-    if (resp.state === RET.OK) {
-      if (resp.settings.sys_app_dhcpd === '1')
-        dashboardStore.dhcpdEn = true;
-      else
-        dashboardStore.dhcpdEn = false;
-      if (resp.settings.cfg_init === '1')
-        dashboardStore.inited = true;
-      else
-        dashboardStore.inited = false;
-      if (resp.settings.gmac_en === '1')
-        dashboardStore.gmacEn = true;
-      else
-        dashboardStore.gmacEn = false;
-      return true
-    } else {
-      msgWarn.value = t('ConnErr');
-      return false;
-    }
-  }
-*/
   async function loginAction() {
     const ret = await authorization(loginPasswd.value);
     if (ret.state === RET.OK) {
