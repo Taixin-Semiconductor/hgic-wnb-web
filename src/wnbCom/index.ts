@@ -554,7 +554,7 @@ export async function clientList(authToken: string) {
       ret.clientList.push(new clientInfoClass(
         'Wireless',
         staInfo.mac,
-        staInfo.ip,
+        staInfo.ip === '0.0.0.0' ? '-' : staInfo.ip,
         staInfo.rssi
         ));
     });
