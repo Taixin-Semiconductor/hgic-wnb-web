@@ -97,10 +97,10 @@
 			</button>
 		</div>
 	</div>
-	<msgPopupVue mode="Alert" v-model:pop="popAuthFail">{{tg('authTMout')}}</msgPopupVue>
+	<msgPopupVue mode="Logout" v-model:pop="popAuthFail">{{tg('authTMout')}}</msgPopupVue>
 	<msgPopupVue mode="Confirm" v-model:pop="popConfirmUpload" @confirm-click="uploadFirmware">{{t('confirmUpload')}}</msgPopupVue>
 	<msgPopupVue mode="Alert" v-model:pop="popUploadFail">{{t('uploadFail')}}</msgPopupVue>
-	<msgPopupVue mode="Alert" v-model:pop="popUploadSuccess">{{t('uploadSuccess')}}</msgPopupVue>
+	<msgPopupVue mode="Logout" v-model:pop="popUploadSuccess">{{t('uploadSuccess')}}</msgPopupVue>
 	<msgPopupVue mode="Alert" v-model:pop="popNoFile">{{t('noFile')}}</msgPopupVue>
 </template>
 

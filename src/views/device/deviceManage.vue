@@ -200,11 +200,11 @@
     </form>
     <saveApplyBtnVue which-settings="deviceManage" v-model:setting-reactive="settingReactive" :input-checked="inputOK"></saveApplyBtnVue>
   </div>
-  <msgPopupVue v-model:pop="popAuthFail" mode="Alert">{{tg('authTMout')}}</msgPopupVue>
+  <msgPopupVue v-model:pop="popAuthFail" mode="Logout">{{tg('authTMout')}}</msgPopupVue>
   <msgPopupVue v-model:pop="popLoadFail" mode="Alert">{{tg('pageLoadErr')}}</msgPopupVue>
   <msgPopupVue v-model:pop="popConfirmReboot" mode="Confirm" @confirm-click="doAction('Reboot')">{{t('confirmReboot')}}</msgPopupVue>
   <msgPopupVue v-model:pop="popConfirmLoaddef" mode="Confirm" @confirm-click="doAction('loadDef')">{{t('confirmLoadDef')}}</msgPopupVue>
-  <msgPopupVue v-model:pop="popActionSuccess" mode="Alert">{{t('actionSuccess')}}</msgPopupVue>
+  <msgPopupVue v-model:pop="popActionSuccess" mode="Logout">{{t('actionSuccess')}}</msgPopupVue>
   <msgPopupVue v-model:pop="popActionFail" mode="Alert">{{t('actionFail')}}</msgPopupVue>
 </template>
 

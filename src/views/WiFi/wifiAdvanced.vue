@@ -167,7 +167,7 @@
     </form>
     <saveApplyBtnVue which-settings="wifiAdvanced" :setting-reactive="settingReactive" input-checked></saveApplyBtnVue>
   </div>
-  <msgPopupVue v-model:pop="popAuthFail" mode="Alert">{{tg('authTMout')}}</msgPopupVue>
+  <msgPopupVue v-model:pop="popAuthFail" mode="Logout">{{tg('authTMout')}}</msgPopupVue>
   <msgPopupVue v-model:pop="popLoadFail" mode="Alert">{{tg('pageLoadErr')}}</msgPopupVue>
 </template>
 

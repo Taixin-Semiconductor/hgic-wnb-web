@@ -5,7 +5,7 @@
 
   const props = defineProps<{
     pop: boolean,
-    mode: 'Alert' | 'Confirm'
+    mode: 'Alert' | 'Confirm' | 'Logout'
   }>();
 
   const emits = defineEmits<{
