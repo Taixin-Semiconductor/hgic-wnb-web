@@ -252,7 +252,7 @@
         </div>
         <div class="ctrl-group" v-if="settingReactive.wifi_keymgmt === KEY_MGMT.PSK">
           <label for="passphase">{{t('psk')}}</label>
-          <input type="text" v-model.trim="settingReactive.wifi_passwd" />
+          <input type="text" id="passphase" v-model.trim="settingReactive.wifi_passwd" />
           <span class="msg-warn">{{showInputErrMsg.passwd}}</span>
         </div>
       </fieldset>

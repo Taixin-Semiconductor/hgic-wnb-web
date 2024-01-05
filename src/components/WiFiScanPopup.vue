@@ -104,21 +104,23 @@
                 <th></th>
               </tr>
             </thead>
-            <tr v-for="item in scanList" @click="emitSelected(item)">
-              <td v-if="bigScreen">{{item.freq + 'Mhz'}}</td>
-              <td align="center">
-                <Icon v-if="signalDisplay(item.signal) === 4" color="blue"><NetworkWifiFilled /></Icon>
-                <Icon v-else-if="signalDisplay(item.signal) === 3" color="green"><NetworkWifi3BarFilled /></Icon>
-                <Icon v-else-if="signalDisplay(item.signal) === 2" color="orange"><NetworkWifi2BarFilled /></Icon>
-                <Icon v-else color="red"><NetworkWifi1BarFilled /></Icon>
-              </td>
-              <td>{{item.ssid}}</td>
-              <td v-if="bigScreen">{{item.bssid}}</td>
-              <td align="center">
-                <Icon v-if="item.encrypt" color="green"><EnhancedEncryptionOutlined /></Icon>
-                <Icon v-else color="red"><NoEncryptionOutlined /></Icon>
-              </td> 
-            </tr>
+            <tbody>
+              <tr v-for="item in scanList" @click="emitSelected(item)">
+                <td v-if="bigScreen">{{item.freq + 'Mhz'}}</td>
+                <td align="center">
+                  <Icon v-if="signalDisplay(item.signal) === 4" color="blue"><NetworkWifiFilled /></Icon>
+                  <Icon v-else-if="signalDisplay(item.signal) === 3" color="green"><NetworkWifi3BarFilled /></Icon>
+                  <Icon v-else-if="signalDisplay(item.signal) === 2" color="orange"><NetworkWifi2BarFilled /></Icon>
+                  <Icon v-else color="red"><NetworkWifi1BarFilled /></Icon>
+                </td>
+                <td>{{item.ssid}}</td>
+                <td v-if="bigScreen">{{item.bssid}}</td>
+                <td align="center">
+                  <Icon v-if="item.encrypt" color="green"><EnhancedEncryptionOutlined /></Icon>
+                  <Icon v-else color="red"><NoEncryptionOutlined /></Icon>
+                </td> 
+              </tr>
+            </tbody>
           </table>
         </div>
         <div class="modal-footer">

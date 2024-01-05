@@ -25,7 +25,11 @@ export default defineConfig({
     viteCompression()
     ],
   build: {
-    emptyOutDir: true
+    emptyOutDir: true,
+    cssMinify: 'lightningcss'
+  },
+  css: {
+    transformer: 'lightningcss'
   },
   server: {
     proxy: {
