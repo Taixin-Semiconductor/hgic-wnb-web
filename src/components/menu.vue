@@ -5,7 +5,6 @@
   import { useRouter } from 'vue-router';
   import { useDashboardStore } from '@/store';
   import { WIFI_MODE } from '@/utils';
-  // @ts-ignore
   import { useI18n } from 'vue-i18n';
   import msgPopupVue from './msgPopup.vue';
   import { Icon } from '@vicons/utils';

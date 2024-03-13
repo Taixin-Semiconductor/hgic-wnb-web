@@ -1,6 +1,5 @@
 <script setup lang="ts">
   import { ref, computed, onBeforeMount } from 'vue';
-  // @ts-ignore
   import { useI18n } from 'vue-i18n';
   import { wnbPing, loadPageData, RET } from '@/wnbCom';
   import { useDashboardStore, useFormDataStore } from '@/store';

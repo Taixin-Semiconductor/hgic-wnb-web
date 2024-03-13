@@ -1,6 +1,5 @@
 <script setup lang="ts">
   import { ref, onBeforeMount } from 'vue';
-  // @ts-ignore
   import { useI18n } from 'vue-i18n';
   import { useRouter } from 'vue-router';
   import { isAuthenticated } from '@/router';

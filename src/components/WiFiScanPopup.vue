@@ -1,6 +1,5 @@
 <script setup lang="ts">
   import { computed, ref, watch } from 'vue';
-  // @ts-ignore
   import { useI18n } from 'vue-i18n';
   // @ts-ignore
   import { useMq } from 'vue3-mq';

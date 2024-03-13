@@ -1,5 +1,4 @@
 <script setup lang="ts">
-	// @ts-ignore
 	import { useI18n } from 'vue-i18n';
 	import { Icon } from '@vicons/utils';
 	import { ArrowBackFilled, ArrowForwardFilled, SaveAltOutlined } from '@vicons/material';

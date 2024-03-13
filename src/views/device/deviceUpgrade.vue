@@ -1,6 +1,5 @@
 <script setup lang="ts">
 	import { ref } from 'vue';
-	  // @ts-ignore
 	import { useI18n } from 'vue-i18n';
 	import { useDashboardStore } from '@/store';
 	import { isAuthenticated } from '@/router';

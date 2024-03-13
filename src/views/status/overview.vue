@@ -1,6 +1,5 @@
 <script setup lang="ts">
   import { ref, computed, reactive, onBeforeMount } from 'vue';
-  // @ts-ignore
   import { useI18n } from 'vue-i18n';
   import { getSettings, connStat, RET, type connStatClass } from '@/wnbCom';
   import { WIFI_MODE, KEY_MGMT, SELECT } from '@/utils';

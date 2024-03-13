@@ -1,6 +1,5 @@
 <script setup lang="ts">
   import { ref, computed } from 'vue';
-  // @ts-ignore
   import { useI18n } from 'vue-i18n';
   import { isAuthenticated } from '@/router';
   import { useRouter } from 'vue-router';

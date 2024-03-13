@@ -4,7 +4,6 @@
   import { useRouter } from 'vue-router';
   import { useDashboardStore } from '@/store';
   import { clientList, type clientInfoClass, RET } from '@/wnbCom';
-  // @ts-ignore
   import { useI18n } from 'vue-i18n';
   import msgPopupVue from '@/components/msgPopup.vue';
   import { Icon } from '@vicons/utils';
