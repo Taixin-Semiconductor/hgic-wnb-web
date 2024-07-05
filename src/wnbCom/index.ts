@@ -449,7 +449,11 @@ export async function fetchScanList(authToken: string): Promise<scanListRet> {
     const resp2 = await fetchSysInfo('scanlist', authToken);
     ret.state = resp2.state;
     if (resp2.state === RET.OK) {
-      var apList = resp2.textStr.split(GS);
+      var apList: string[]
+      if (resp2.textStr.length === 0)
+        apList = []
+      else
+        var apList = resp2.textStr.split(GS);
       for (let i = 0; i < apList.length; i++) {
         let apInfo = apList[i].split(US);
         ret.scanList[i] = new apInfoClass(
