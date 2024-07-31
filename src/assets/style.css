@@ -124,6 +124,10 @@ form .ctrl {
     margin: 1.5em 0 0 11em;
 }
 
+form .ctrl-group .nospace {
+    width: 5em;
+}
+
 /* Inline help for forms */
 .msg-inline {
     display: inline-block;
@@ -594,4 +598,10 @@ progress::-webkit-progress-value {
 @keyframes spin {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
+}
+
+/* input text & number limit length */
+input[type="text"],
+input[type="number"] {
+    width: 150px;
 }

@@ -61,25 +61,6 @@
     logOutFn: logoutIn3s
   }));
 
-/*
-  onBeforeMount(async () => {
-    if ('wifiAdvanced' in formDataStore.dataStore) {
-      Object.assign(settingReactive.value, formDataStore.dataStore['wifiAdvanced']);
-    } else {
-      const resp = await getSettings(deviceSettingData, dashboardStore.authToken);
-      if (resp.state === RET.OK) {
-        Object.assign(formDataStore.dataStore, { wifiAdvanced: { ...resp.settings } });
-        Object.assign(settingReactive.value, resp.settings);
-      } else if (resp.state === RET.AUTH_FAIL) {
-        popAuthFail.value = true;
-        logoutIn3s();
-      } else {
-        popLoadFail.value = true;
-      }
-    }
-  });
-*/
-
   const chListRender = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11'];
   function genChannelList(item: string) {
     let i = parseInt(item);

@@ -38,7 +38,6 @@
   const showInputErrMsg: strObj = reactive({
     ssid: '',
     rssid: '',
-    passwd: ''
   });
 
   function logoutIn3s() {
@@ -69,38 +68,6 @@
     authFail: popAuthFail,
     logOutFn: logoutIn3s
   }));
-
-/*
-  onBeforeMount(async () => {
-    if ('wifiBasic' in formDataStore.dataStore) {
-      Object.assign(settingReactive.value, formDataStore.dataStore['wifiBasic']);
-    } else {
-      const resp = await getSettings(wifiBasicSettingsData, dashboardStore.authToken);
-      if (resp.state === RET.OK) {
-        Object.assign(formDataStore.dataStore, { wifiBasic: { ...resp.settings } });
-        Object.assign(settingReactive.value, resp.settings);
-      } else if (resp.state === RET.AUTH_FAIL) {
-        popAuthFail.value = true;
-        logoutIn3s();
-      } else {
-        popLoadFail.value = true;
-      }
-    }
-  });
-*/
-  const ssid = computed({
-    get() {
-      return settingReactive.value.wifi_ssid;
-    },
-    set(newVal) {
-      settingReactive.value.wifi_ssid = newVal;
-      // sync repeater SSID no matter what mode is selected
-      settingReactive.value.wifi_r_ssid = newVal + '_Ext';
-      //if (settingReactive.value.wifi_mode === WIFI_MODE.APSTA) {
-      //  settingReactive.value.wifi_r_ssid = newVal + '_Ext';
-      //}
-    }
-  });
 
   const apHide = computed({
     get() {
@@ -135,14 +102,14 @@
     }
     switch (inputValidate.isPSK(settingReactive.value.wifi_passwd)) {
     case INPUT_CHECK.OK:
-      showInputErrMsg.passwd = '';
+      showInputErrMsg.ssid = '';
       break;
     case INPUT_CHECK.EMPTY:
-      showInputErrMsg.passwd = tg('emptyInput');
+      showInputErrMsg.ssid = tg('emptyInput');
       errs++;
       break;
     case INPUT_CHECK.INVALID:
-      showInputErrMsg.passwd = tg('invalidInput');
+      showInputErrMsg.ssid = tg('invalidInput');
       errs++;
       break;
     }
@@ -160,9 +127,21 @@
         errs++;
         break;
       }
-      // sync r_keymgmt, r_passwd
+      switch (inputValidate.isPSK(settingReactive.value.wifi_r_passwd)) {
+      case INPUT_CHECK.OK:
+        showInputErrMsg.rssid = '';
+        break;
+      case INPUT_CHECK.EMPTY:
+        showInputErrMsg.rssid = tg('emptyInput');
+        errs++;
+        break;
+      case INPUT_CHECK.INVALID:
+        showInputErrMsg.rssid = tg('invalidInput');
+        errs++;
+        break;        
+      }
+      // sync r_keymgmt
       settingReactive.value.wifi_r_keymgmt = settingReactive.value.wifi_keymgmt;
-      settingReactive.value.wifi_r_passwd = settingReactive.value.wifi_passwd;
     }
     if (errs > 0)
       inputOK.value = false;
@@ -173,7 +152,7 @@
   function modeChange() {
     if (settingReactive.value.wifi_mode === WIFI_MODE.APSTA) {
       if (settingReactive.value.wifi_r_ssid.length === 0 || settingReactive.value.wifi_r_keymgmt.length === 0) {
-        settingReactive.value.wifi_r_ssid = settingReactive.value.wifi_ssid + '_Ext';
+        settingReactive.value.wifi_r_ssid = settingReactive.value.wifi_ssid;
         settingReactive.value.wifi_r_keymgmt = settingReactive.value.wifi_keymgmt;
         if (settingReactive.value.wifi_keymgmt === KEY_MGMT.PSK)
           settingReactive.value.wifi_r_passwd = settingReactive.value.wifi_passwd;
@@ -182,7 +161,7 @@
   }
 
   function scannerSelected(selected: apInfoClass) {
-    ssid.value = selected.ssid;
+    settingReactive.value.wifi_ssid = selected.ssid;
     if (selected.encrypt === true) {
       settingReactive.value.wifi_keymgmt = KEY_MGMT.PSK;
       settingReactive.value.wifi_passwd = '';
@@ -227,32 +206,31 @@
           <label>{{t('WiFiScanner')}}</label>
           <input type="button" :value="t('btnScanner')" @click="popWiFiScanner = true" />
           <span class="msg-help" v-if="settingReactive.wifi_mode !== WIFI_MODE.AP">{{t('scannerHelpMsg')}}</span>
-        </div>
+        </div>   
         <div class="ctrl-group">
           <label for="ssid">SSID</label>
-          <input type="text" id="ssid" v-model.trim="ssid" />
-          <label v-if="settingReactive.wifi_mode === WIFI_MODE.AP" for="hidessid">{{t('hideSSID')}}</label>
+          <input type="text" id="ssid" v-model.trim="settingReactive.wifi_ssid" />
+          <label for="ssidPasswd" class="nospace">{{t('psk')}}</label>
+          <input type="text" id="passphase" v-model.trim="settingReactive.wifi_passwd" />
+          <label v-if="settingReactive.wifi_mode === WIFI_MODE.AP" for="hidessid" class="nospace">{{t('hideSSID')}}</label>
           <input v-if="settingReactive.wifi_mode === WIFI_MODE.AP" type="checkbox" id="hidessid" value="1" v-model="apHide" />
           <span class="msg-warn">{{showInputErrMsg.ssid}}</span>
         </div>
         <div class="ctrl-group" v-if="settingReactive.wifi_mode === WIFI_MODE.APSTA">
           <label for="rssid">{{t('rssid')}}</label>
           <input type="text" id="rssid" v-model.trim="settingReactive.wifi_r_ssid" />
-          <label for="hidessid">{{t('hideSSID')}}</label>
+          <label for="rssidPasswd" class="nospace">{{t('psk')}}</label>
+          <input type="text" id="rssid_passwd" v-model.trim="settingReactive.wifi_r_passwd" />
+          <label for="hidessid" class="nospace">{{t('hideSSID')}}</label>
           <input type="checkbox" id="hidessid" value="1" v-model="apHide" />
           <span class="msg-warn">{{showInputErrMsg.rssid}}</span>
-        </div>
+        </div>  
         <div class="ctrl-group">
           <label for="keymgmt">{{t('keymgmt')}}</label>
           <select id="keymgmt" v-model="settingReactive.wifi_keymgmt">
             <option :value="KEY_MGMT.PSK">WPA-PSK</option>
             <option :value="KEY_MGMT.NONE">NONE</option>
           </select>
-        </div>
-        <div class="ctrl-group" v-if="settingReactive.wifi_keymgmt === KEY_MGMT.PSK">
-          <label for="passphase">{{t('psk')}}</label>
-          <input type="text" id="passphase" v-model.trim="settingReactive.wifi_passwd" />
-          <span class="msg-warn">{{showInputErrMsg.passwd}}</span>
         </div>
       </fieldset>
     </form>

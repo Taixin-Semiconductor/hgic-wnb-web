@@ -58,25 +58,6 @@
     logOutFn: logoutIn3s
   }));
 
-/*
-  onBeforeMount(async () => {
-    if ('deviceManage' in formDataStore.dataStore) {
-      Object.assign(settingReactive.value, formDataStore.dataStore['deviceManage']);
-    } else {
-      const resp = await getSettings(deviceSettingData, dashboardStore.authToken);
-      if (resp.state === RET.OK) {
-        Object.assign(formDataStore.dataStore, { deviceManage: { ...resp.settings } });
-        Object.assign(settingReactive.value, resp.settings);
-      } else if (resp.state === RET.AUTH_FAIL) {
-        popAuthFail.value = true;
-        logoutIn3s();
-      } else {
-        popLoadFail.value = true;
-      }
-    }
-  });
-*/
-
   const popAuthFail = ref<boolean>(false);
   const popLoadFail = ref<boolean>(false);
   const popConfirmReboot = ref<boolean>(false);
