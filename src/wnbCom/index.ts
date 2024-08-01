@@ -1,5 +1,6 @@
 import { strObj, WIFI_MODE } from "@/utils";
-import { Ref } from 'vue'; 
+import { Ref } from 'vue';
+//import { type Router } from 'vue-router'
 import { formDataStore } from '@/store';
 
 const settingsPath = '/post.action';
@@ -161,9 +162,16 @@ export async function getSettings(settingList: readonly string[], authToken: str
 
 /**
  * Common Function for getting page Data
- * @param {() => void}} dataSet Variable group
+ * @param {string}        authToken  AuthToken
+ * @param {readonly   string[]} settingList   Settings List
+ * @param {string}        storeName  setting store name
+ * @param {formDataStore} store      Pina store formData
+ * @param {Ref<any>}      dataRef    Page reactiveData Ref
+ * @param {Ref<boolean>}  loadFail   Load fail Ref
+ * @param {Ref<boolean>}  authFail   Auth fail Ref
+ * @param {()         =>         void}        logOutFn      Logout callback function
  */
-export async function loadPageData(dataSet: {
+export async function loadPageData(
   authToken: string,
   settingList: readonly string[],
   storeName: string,
@@ -172,23 +180,34 @@ export async function loadPageData(dataSet: {
   loadFail: Ref<boolean>,
   authFail: Ref<boolean>,
   logOutFn: () => void
-}) {
-  if (dataSet.storeName in dataSet.store) {
-    Object.assign(dataSet.dataRef.value, dataSet.store[dataSet.storeName]);
+  ) {
+  if (storeName in store) {
+    Object.assign(dataRef.value, store[storeName]);
   } else {
-    const resp = await getSettings(dataSet.settingList, dataSet.authToken);
+    const resp = await getSettings(settingList, authToken);
     if (resp.state === RET.OK) {
-      Object.assign(dataSet.store, { [dataSet.storeName]: { ...resp.settings }});
-      Object.assign(dataSet.dataRef.value, { ...resp.settings });
+      Object.assign(store, { [storeName]: { ...resp.settings }});
+      Object.assign(dataRef.value, { ...resp.settings });
     } else if (resp.state === RET.AUTH_FAIL) {
-      dataSet.authFail.value = true;
-      dataSet.logOutFn();
+      authFail.value = true;
+      logOutFn();
     } else {
-      dataSet.loadFail.value = true;
+      loadFail.value = true;
     }
   }
 }
+/*
+export async function checkTimeout(dataSet: {
+  authToken: string,
+  checkInterval: number,
+  logoutTime: number,
+  popAuthFail: Ref<boolean>,
+  popLoadFail: Ref<boolean>,
+  route: Router
+}) {
 
+}
+*/
 /**
  * Apply settings to WNB device
  * @param  {strObj}               settingObject Settings Object

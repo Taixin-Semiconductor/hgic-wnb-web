@@ -1,7 +1,6 @@
 <script setup lang="ts">
 	import { ref, onBeforeMount } from 'vue';
-  import { isAuthenticated } from '@/router';
-  import { useRouter } from 'vue-router';
+  import { logoutIn3s, intervalIDList } from '@/router';
   import { useDashboardStore } from '@/store';
   import { clientList, type clientInfoClass, RET } from '@/wnbCom';
   import { useI18n } from 'vue-i18n';
@@ -28,16 +27,8 @@
   const popLoadFail = ref<boolean>(false);
 
   const dashboardStore = useDashboardStore();
-  const router = useRouter();
 
   const clientListDisplay = ref<clientInfoClass[]>([]);
-
-  function logoutIn3s() {
-    setTimeout(() => {
-      isAuthenticated.value = false;
-      router.push({ name: 'Login '});
-    }, 3000)
-  }
 
   async function pollClientList() {
     const resp = await clientList(dashboardStore.authToken);
@@ -56,7 +47,7 @@
   });
 
   // poll every minute
-  setInterval(pollClientList, 60000);
+  intervalIDList.value.push(setInterval(pollClientList, 60000));
 
   function signalDisplay(rssi: number) {
     if(rssi > -50)

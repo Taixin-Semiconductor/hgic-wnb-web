@@ -2,8 +2,7 @@
 	import { ref } from 'vue';
 	import { useI18n } from 'vue-i18n';
 	import { useDashboardStore } from '@/store';
-	import { isAuthenticated } from '@/router';
-	import { useRouter } from 'vue-router';
+	import { logoutIn3s, intervalIDList } from '@/router';
 	import { firmwareUpgrade, reboot, wnbPing, RET } from '@/wnbCom';
 	import msgPopupVue from '@/components/msgPopup.vue';
 	import { Icon } from '@vicons/utils';
@@ -18,7 +17,6 @@
 	});
 
 	const dashboardStore = useDashboardStore();
-	const router = useRouter();
 
 	const popAuthFail = ref<boolean>(false);
 	const popConfirmUpload = ref<boolean>(false);
@@ -28,21 +26,14 @@
 	const progressDisplay = ref<number>(0);
 	const file = ref();
 
-	function logoutIn3s() {
-		setTimeout(() => {
-			isAuthenticated.value = false;
-			router.push({ name: 'Login' });
-		}, 3000);
-	}
-
   // Check if auth timeout
-  setInterval(async () => {
+  intervalIDList.value.push(setInterval(async () => {
     const resp = await wnbPing(dashboardStore.authToken);
     if (resp === RET.AUTH_FAIL) {
       popAuthFail.value = true;
       logoutIn3s();
     }
-  }, 300000);
+  }, 300000));
 
 	function uploadStatus(status: RET) {
 		if (status === RET.OK) {

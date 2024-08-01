@@ -18,6 +18,14 @@ import deviceUpgradeVue from '@/views/device/deviceUpgrade.vue';
 
 // Set this to false to force login
 export const isAuthenticated = ref<boolean>(false);
+export const intervalIDList = ref<NodeJS.Timeout[]>([]);
+
+export function logoutIn3s() {
+  setTimeout(() => {
+    isAuthenticated.value = false;
+    router.push({ name: 'Login' });
+  }, 3000);
+}
 
 const routes: Readonly<RouteRecordRaw[]> = [{
   path: '/',
@@ -92,6 +100,10 @@ const router = createRouter({
 router.beforeEach(async (to) => {
   if (!isAuthenticated.value && to.name !== 'Login') {
     return { name: 'Login' };
+  }
+  // clear old setInterval
+  while (intervalIDList.value.length != 0) {
+    clearInterval(intervalIDList.value.pop())
   }
 });
 

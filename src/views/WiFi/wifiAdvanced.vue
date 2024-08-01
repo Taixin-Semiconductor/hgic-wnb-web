@@ -3,8 +3,7 @@
   import { useI18n } from 'vue-i18n';
   import { wnbPing, loadPageData, RET } from '@/wnbCom';
   import { useDashboardStore, useFormDataStore } from '@/store';
-  import { isAuthenticated } from '@/router';
-  import { useRouter } from 'vue-router';
+  import { logoutIn3s, intervalIDList } from '@/router';
   import msgPopupVue from '@/components/msgPopup.vue';
   import saveApplyBtnVue from '@/components/saveApplyBtn.vue';
 
@@ -18,7 +17,6 @@
 
   const dashboardStore = useDashboardStore();
   const formDataStore = useFormDataStore();
-  const router = useRouter();
 
   const deviceSettingData =
   ['wifi_ap_hide', 'wifi_chan',/* 'wifi_mcs', */'wifi_bssbw', 'wifi_beaconint', 'wifi_dtim_period', 'wifi_bss_max_idle'] as const;
@@ -32,15 +30,8 @@
   const popAuthFail = ref<boolean>(false);
   const popLoadFail = ref<boolean>(false);
 
-  function logoutIn3s() {
-    setTimeout(() => {
-      isAuthenticated.value = false;
-      router.push({ name: 'Login' });
-    }, 3000);
-  }
-
   // Check if auth timeout
-  setInterval(async () => {
+  intervalIDList.value.push(setInterval(async () => {
     const resp = await wnbPing(dashboardStore.authToken);
     if (resp === RET.AUTH_FAIL) {
       popAuthFail.value = true;
@@ -48,18 +39,18 @@
     } else if (resp !== RET.OK) {
       popLoadFail.value = true;
     }
-  }, 300000);
+  }, 300000));
 
-  onBeforeMount(async () => await loadPageData({
-    authToken: dashboardStore.authToken,
-    settingList: deviceSettingData,
-    storeName: 'wifiAdvanced',
-    store: formDataStore.dataStore,
-    dataRef: settingReactive,
-    loadFail: popLoadFail,
-    authFail: popAuthFail,
-    logOutFn: logoutIn3s
-  }));
+  onBeforeMount(async () => await loadPageData(
+    dashboardStore.authToken,
+    deviceSettingData,
+    'wifiAdvanced',
+    formDataStore.dataStore,
+    settingReactive,
+    popLoadFail,
+    popAuthFail,
+    logoutIn3s
+    ));
 
   const chListRender = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11'];
   function genChannelList(item: string) {
@@ -122,33 +113,33 @@
             <option v-for="item in mcsRender" :value="item">{{item}}</option>
           </select>
         </div>
-        -->
-        <div class="ctrl-group">
-          <label for="bssbw">{{t('bssbw')}}</label>
-          <select id="bssbw" v-model="settingReactive.wifi_bssbw">
-            <option value="5">5Mhz</option>
-            <option value="10">10Mhz</option>
-            <option value="20">20Mhz</option>
-          </select>
-        </div>
-        <div class="ctrl-group">
-          <label for="beaconInt">{{t('beaconInt')}}</label>
-          <input id="beaconInt" type="number" v-model="beaconInterval" />
-        </div>
-        <div class="ctrl-group">
-          <label for="dtimPeriod">{{t('dtim')}}</label>
-          <input id="dtimPeriod" type="number" v-model="dtimPeriod" />
-        </div>
-        <div class="ctrl-group">
-          <label for="bssMaxIdle">{{t('bssMaxIdle')}}</label>
-          <input id="bssMaxIdle" type="number" v-model="bssMaxIdle" />
-        </div>
-      </fieldset>
-    </form>
-    <saveApplyBtnVue which-settings="wifiAdvanced" :setting-reactive="settingReactive" input-checked></saveApplyBtnVue>
-  </div>
-  <msgPopupVue v-model:pop="popAuthFail" mode="Logout">{{tg('authTMout')}}</msgPopupVue>
-  <msgPopupVue v-model:pop="popLoadFail" mode="Alert">{{tg('pageLoadErr')}}</msgPopupVue>
+      -->
+      <div class="ctrl-group">
+        <label for="bssbw">{{t('bssbw')}}</label>
+        <select id="bssbw" v-model="settingReactive.wifi_bssbw">
+          <option value="5">5Mhz</option>
+          <option value="10">10Mhz</option>
+          <option value="20">20Mhz</option>
+        </select>
+      </div>
+      <div class="ctrl-group">
+        <label for="beaconInt">{{t('beaconInt')}}</label>
+        <input id="beaconInt" type="number" v-model="beaconInterval" />
+      </div>
+      <div class="ctrl-group">
+        <label for="dtimPeriod">{{t('dtim')}}</label>
+        <input id="dtimPeriod" type="number" v-model="dtimPeriod" />
+      </div>
+      <div class="ctrl-group">
+        <label for="bssMaxIdle">{{t('bssMaxIdle')}}</label>
+        <input id="bssMaxIdle" type="number" v-model="bssMaxIdle" />
+      </div>
+    </fieldset>
+  </form>
+  <saveApplyBtnVue which-settings="wifiAdvanced" :setting-reactive="settingReactive" input-checked></saveApplyBtnVue>
+</div>
+<msgPopupVue v-model:pop="popAuthFail" mode="Logout">{{tg('authTMout')}}</msgPopupVue>
+<msgPopupVue v-model:pop="popLoadFail" mode="Alert">{{tg('pageLoadErr')}}</msgPopupVue>
 </template>
 
 <i18n lang="json">

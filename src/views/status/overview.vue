@@ -4,8 +4,7 @@
   import { getSettings, connStat, RET, type connStatClass } from '@/wnbCom';
   import { WIFI_MODE, KEY_MGMT, SELECT } from '@/utils';
   import { useDashboardStore } from '@/store';
-  import { isAuthenticated } from '@/router';
-  import { useRouter } from 'vue-router';
+  import { logoutIn3s, intervalIDList } from '@/router';
   import msgPopupVue from '@/components/msgPopup.vue';
   import { Icon } from '@vicons/utils';
   import {
@@ -29,20 +28,12 @@
     [key in typeof pollData[number]]: string
   }
   const dashboardStore = useDashboardStore();
-  const router = useRouter();
 
   const statusPoll = reactive({} as poll);
   const connStatDisplay = reactive({} as connStatClass);
 
   const popAuthFail = ref<boolean>(false);
   const popLoadFail = ref<boolean>(false);
-
-  function logoutIn3s() {
-    setTimeout(() => {
-      isAuthenticated.value = false;
-      router.push({ name: 'Login' });
-    }, 3000)
-  }
 
   async function getPollData() {
     const resp = await getSettings(pollData, dashboardStore.authToken);
@@ -74,10 +65,10 @@
   });
 
   // poll every minute
-  setInterval(async () => {
+  intervalIDList.value.push(setInterval(async () => {
     await getPollData();
     await pollConnState();
-  }, 60000);
+  }, 30000));
 
   const ipMode = computed(() => {
     if (statusPoll.dhcpc_en === SELECT.ENABLE || statusPoll.wifi_mode === WIFI_MODE.APSTA)

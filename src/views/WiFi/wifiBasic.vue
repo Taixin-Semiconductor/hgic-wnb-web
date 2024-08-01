@@ -4,8 +4,7 @@
   import { WIFI_MODE, KEY_MGMT, inputValidate, strObj, INPUT_CHECK, SELECT } from '@/utils';
   import { RET, wnbPing, loadPageData, type apInfoClass } from '@/wnbCom';
   import { useFormDataStore, useDashboardStore } from '@/store';
-  import { isAuthenticated } from '@/router';
-  import { useRouter } from 'vue-router';
+  import { logoutIn3s, intervalIDList } from '@/router';
   import msgPopupVue from '@/components/msgPopup.vue';
   import WiFiScanPopupVue from '@/components/WiFiScanPopup.vue';
   import saveApplyBtnVue from '@/components/saveApplyBtn.vue';
@@ -20,7 +19,6 @@
 
   const formDataStore = useFormDataStore();
   const dashboardStore = useDashboardStore();
-  const router = useRouter();
 
   const wifiBasicSettingsData =
   ['wifi_mode', 'wifi_keymgmt', 'wifi_ssid', 'wifi_passwd', 'wifi_r_ssid', 'wifi_r_keymgmt', 'wifi_r_passwd', 'wifi_ap_hide'] as const;
@@ -40,15 +38,8 @@
     rssid: '',
   });
 
-  function logoutIn3s() {
-    setTimeout(() => {
-      isAuthenticated.value = false;
-      router.push({ name: 'Login' });
-    }, 3000);
-  }
-
   // Check if auth timeout
-  setInterval(async () => {
+  intervalIDList.value.push(setInterval(async () => {
     const resp = await wnbPing(dashboardStore.authToken);
     if (resp === RET.AUTH_FAIL) {
       popAuthFail.value = true;
@@ -56,18 +47,18 @@
     } else if (resp !== RET.OK) {
       popLoadFail.value = true;
     }
-  }, 300000);
+  }, 300000));
 
-  onBeforeMount(async () => await loadPageData({
-    authToken: dashboardStore.authToken,
-    settingList: wifiBasicSettingsData,
-    storeName: 'wifiBasic',
-    store: formDataStore.dataStore,
-    dataRef: settingReactive,
-    loadFail: popLoadFail,
-    authFail: popAuthFail,
-    logOutFn: logoutIn3s
-  }));
+  onBeforeMount(async () => await loadPageData(
+    dashboardStore.authToken,
+    wifiBasicSettingsData,
+    'wifiBasic',
+    formDataStore.dataStore,
+    settingReactive,
+    popLoadFail,
+    popAuthFail,
+    logoutIn3s
+    ));
 
   const apHide = computed({
     get() {

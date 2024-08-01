@@ -4,8 +4,7 @@
   import { inputValidate, strObj, INPUT_CHECK, SELECT, WIFI_MODE } from '@/utils';
   import { wnbPing, loadPageData, RET } from '@/wnbCom';
   import { useDashboardStore, useFormDataStore } from '@/store';
-  import { isAuthenticated } from '@/router';
-  import { useRouter } from 'vue-router';
+  import { logoutIn3s, intervalIDList } from '@/router';
   import msgPopupVue from '@/components/msgPopup.vue';
   import saveApplyBtnVue from '@/components/saveApplyBtn.vue';
 
@@ -19,7 +18,6 @@
 
   const dashboardStore = useDashboardStore();
   const formDataStore = useFormDataStore();
-  const router = useRouter();
 
   const lanSettingsData =
   ['dhcpc_en', 'dhcpd_en', 'ipaddr', 'netmask', 'gw_ip', 'dhcp_startip', 'dhcp_endip', 'dhcp_router', 'dhcp_lease_time',
@@ -46,15 +44,8 @@
     dns2: ''
   });
 
-  function logoutIn3s() {
-    setTimeout(() => {
-      isAuthenticated.value = false;
-      router.push({ name: 'Login' });
-    }, 3000);
-  }
-
   // Check if auth timeout
-  setInterval(async () => {
+  intervalIDList.value.push(setInterval(async () => {
     const resp = await wnbPing(dashboardStore.authToken);
     if (resp === RET.AUTH_FAIL) {
       popAuthFail.value = true;
@@ -62,19 +53,19 @@
     } else if (resp !== RET.OK) {
       popLoadFail.value = true;
     }
-  }, 300000);
+  }, 300000));
 
   onBeforeMount(async () => {
-    loadPageData({
-      authToken: dashboardStore.authToken,
-      settingList: lanSettingsData,
-      storeName: 'lan',
-      store: formDataStore.dataStore,
-      dataRef: settingReactive,
-      loadFail: popLoadFail,
-      authFail: popAuthFail,
-      logOutFn: logoutIn3s
-    });
+    loadPageData(
+      dashboardStore.authToken,
+      lanSettingsData,
+      'lan',
+      formDataStore.dataStore,
+      settingReactive,
+      popLoadFail,
+      popAuthFail,
+      logoutIn3s
+      );
     // Lock IP mode to DHCP if device in APSTA mode
     // should be in store as landing page is overview
     if ('wifiBasic' in formDataStore.dataStore) {
@@ -82,31 +73,6 @@
         disableIPModeSelect.value = true;
     }
   });
-
-/*
-  onBeforeMount(async () => {
-    if ('lan' in formDataStore.dataStore) {
-      Object.assign(settingReactive.value, formDataStore.dataStore['lan']);
-    } else {
-      const resp = await getSettings(lanSettingsData, dashboardStore.authToken);
-      if (resp.state === RET.OK) {
-        Object.assign(formDataStore.dataStore, { lan: { ...resp.settings } });
-        Object.assign(settingReactive.value, resp.settings);
-      } else if (resp.state === RET.AUTH_FAIL) {
-        popAuthFail.value = true;
-        logoutIn3s();
-      } else {
-        popLoadFail.value = true;
-      }
-    }
-    // Lock IP mode to DHCP if device in APSTA mode
-    // should be in store as landing page is overview
-    if ('wifiBasic' in formDataStore.dataStore) {
-      if (formDataStore.dataStore.wifiBasic.wifi_mode === WIFI_MODE.APSTA)
-        disableIPModeSelect.value = true;
-    }
-  });
-*/
 
   const dhcpc_en = computed({
     get() {
