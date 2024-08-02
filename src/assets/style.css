@@ -110,7 +110,8 @@ form select,
 form textarea {
     vertical-align: top;
 }
-form .ctrl-group {
+form .ctrl-group
+{
     margin-bottom: 0.5em;
 }
 form .ctrl-group label {
@@ -122,10 +123,6 @@ form .ctrl-group label {
 }
 form .ctrl {
     margin: 1.5em 0 0 11em;
-}
-
-form .ctrl-group .nospace {
-    width: 5em;
 }
 
 /* Inline help for forms */
@@ -461,6 +458,8 @@ table thead {
     text-align: left;
     vertical-align: bottom;
 }
+
+
 
 /* My contents layout */
 /* ------------------------------------------ */

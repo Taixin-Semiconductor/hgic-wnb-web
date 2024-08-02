@@ -36,6 +36,8 @@
   const showInputErrMsg: strObj = reactive({
     ssid: '',
     rssid: '',
+    psk: '',
+    rpsk: ''
   });
 
   // Check if auth timeout
@@ -93,14 +95,14 @@
     }
     switch (inputValidate.isPSK(settingReactive.value.wifi_passwd)) {
     case INPUT_CHECK.OK:
-      showInputErrMsg.ssid = '';
+      showInputErrMsg.psk = '';
       break;
     case INPUT_CHECK.EMPTY:
-      showInputErrMsg.ssid = tg('emptyInput');
+      showInputErrMsg.psk = tg('emptyInput');
       errs++;
       break;
     case INPUT_CHECK.INVALID:
-      showInputErrMsg.ssid = tg('invalidInput');
+      showInputErrMsg.psk = tg('invalidInput');
       errs++;
       break;
     }
@@ -120,14 +122,14 @@
       }
       switch (inputValidate.isPSK(settingReactive.value.wifi_r_passwd)) {
       case INPUT_CHECK.OK:
-        showInputErrMsg.rssid = '';
+        showInputErrMsg.rpsk = '';
         break;
       case INPUT_CHECK.EMPTY:
-        showInputErrMsg.rssid = tg('emptyInput');
+        showInputErrMsg.rpsk = tg('emptyInput');
         errs++;
         break;
       case INPUT_CHECK.INVALID:
-        showInputErrMsg.rssid = tg('invalidInput');
+        showInputErrMsg.rpsk = tg('invalidInput');
         errs++;
         break;        
       }
@@ -175,6 +177,17 @@
       return true;
   });
 
+  const configLabel = computed(() => {
+    switch (settingReactive.value.wifi_mode) {
+    case WIFI_MODE.AP:
+      return tg('wifiModeAP') + t('cfg');
+    case WIFI_MODE.STA:
+      return tg('wifiModeSTA') + t('cfg');
+    case WIFI_MODE.APSTA:
+      return tg('wifiModeSTA') + t('cfg');
+    }
+  });
+
 </script>
 
 <template>
@@ -197,32 +210,53 @@
           <label>{{t('WiFiScanner')}}</label>
           <input type="button" :value="t('btnScanner')" @click="popWiFiScanner = true" />
           <span class="msg-help" v-if="settingReactive.wifi_mode !== WIFI_MODE.AP">{{t('scannerHelpMsg')}}</span>
-        </div>   
-        <div class="ctrl-group">
-          <label for="ssid">SSID</label>
-          <input type="text" id="ssid" v-model.trim="settingReactive.wifi_ssid" />
-          <label for="ssidPasswd" class="nospace">{{t('psk')}}</label>
-          <input type="text" id="passphase" v-model.trim="settingReactive.wifi_passwd" />
-          <label v-if="settingReactive.wifi_mode === WIFI_MODE.AP" for="hidessid" class="nospace">{{t('hideSSID')}}</label>
-          <input v-if="settingReactive.wifi_mode === WIFI_MODE.AP" type="checkbox" id="hidessid" value="1" v-model="apHide" />
-          <span class="msg-warn">{{showInputErrMsg.ssid}}</span>
         </div>
-        <div class="ctrl-group" v-if="settingReactive.wifi_mode === WIFI_MODE.APSTA">
-          <label for="rssid">{{t('rssid')}}</label>
-          <input type="text" id="rssid" v-model.trim="settingReactive.wifi_r_ssid" />
-          <label for="rssidPasswd" class="nospace">{{t('psk')}}</label>
-          <input type="text" id="rssid_passwd" v-model.trim="settingReactive.wifi_r_passwd" />
-          <label for="hidessid" class="nospace">{{t('hideSSID')}}</label>
-          <input type="checkbox" id="hidessid" value="1" v-model="apHide" />
-          <span class="msg-warn">{{showInputErrMsg.rssid}}</span>
-        </div>  
-        <div class="ctrl-group">
-          <label for="keymgmt">{{t('keymgmt')}}</label>
-          <select id="keymgmt" v-model="settingReactive.wifi_keymgmt">
-            <option :value="KEY_MGMT.PSK">WPA-PSK</option>
-            <option :value="KEY_MGMT.NONE">NONE</option>
-          </select>
-        </div>
+        <fieldset>
+          <legend>{{configLabel}}</legend>
+          <div class="ctrl-group">
+            <label for="ssid">SSID</label>
+            <input type="text" id="ssid" v-model.trim="settingReactive.wifi_ssid" />
+            <template v-if="settingReactive.wifi_mode === WIFI_MODE.AP">
+              <label for="hidessid">{{t('hideSSID')}}</label>
+              <input type="checkbox" id="hidessid" value="1" v-model="apHide" />
+            </template>        
+            <span class="msg-warn">{{showInputErrMsg.ssid}}</span>
+          </div>
+          <div class="ctrl-group">
+            <label for="keymgmt">{{t('keymgmt')}}</label>
+            <select id="keymgmt" v-model="settingReactive.wifi_keymgmt">
+              <option :value="KEY_MGMT.PSK">WPA-PSK</option>
+              <option :value="KEY_MGMT.NONE">NONE</option>
+            </select>
+          </div>
+          <div class="ctrl-group">
+            <label for="ssidPasswd">{{t('psk')}}</label>
+            <input type="text" id="passphase" v-model.trim="settingReactive.wifi_passwd" />
+            <span class="msg-warn">{{showInputErrMsg.psk}}</span>
+          </div>
+        </fieldset>
+        <fieldset v-if="settingReactive.wifi_mode === WIFI_MODE.APSTA">
+          <legend>{{tg('wifiModeAPSTA') + t('cfg')}}</legend>
+          <div class="ctrl-group">
+            <label for="rssid">SSID</label>
+            <input type="text" id="rssid" v-model.trim="settingReactive.wifi_r_ssid" />
+            <label for="hidessid">{{t('hideSSID')}}</label>  
+            <input type="checkbox" id="hidessid" value="1" v-model="apHide" />
+            <span class="msg-warn">{{showInputErrMsg.rssid}}</span>
+          </div>
+          <div class="ctrl-group">
+            <label for="keymgmt">{{t('keymgmt')}}</label>
+            <select id="keymgmt" v-model="settingReactive.wifi_r_keymgmt">
+              <option :value="KEY_MGMT.PSK">WPA-PSK</option>
+              <option :value="KEY_MGMT.NONE">NONE</option>
+            </select>
+          </div>
+          <div class="ctrl-group">
+            <label for="rssidPasswd">{{t('psk')}}</label>
+            <input type="text" id="rssid_passwd" v-model.trim="settingReactive.wifi_r_passwd" />
+            <span class="msg-warn">{{showInputErrMsg.rpsk}}</span>
+          </div>
+        </fieldset>
       </fieldset>
     </form>
     <saveApplyBtnVue which-settings="wifiBasic" :setting-reactive="settingReactive" :input-checked="inputOK"></saveApplyBtnVue>
@@ -240,7 +274,7 @@
       "WiFiScanner": "WiFi Scanner",
       "btnScanner": "Lanuch Scanner",
       "scannerHelpMsg": "You can use WiFi Scanner to Select Access Point.",
-      "rssid": "Repeater SSID",
+      "cfg": " Configuration",
       "keymgmt": "Encryption Mode",
       "psk": "Passphase",
       "hideSSID": "Hide SSID"
@@ -251,7 +285,7 @@
       "WiFiScanner": "热点扫描",
       "btnScanner": "进入扫描",
       "scannerHelpMsg": "您可以使用扫描模式选择要连接的热点.",
-      "rssid": "扩展器SSID",
+      "cfg": "配置",
       "keymgmt": "加密模式",
       "psk": "密码",
       "hideSSID": "隐藏SSID"
