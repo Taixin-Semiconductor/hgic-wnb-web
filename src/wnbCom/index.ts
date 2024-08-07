@@ -455,8 +455,8 @@ interface scanListRet {
  * @return {Promise<scanListRet>}           Return Data
  */
 export async function fetchScanList(authToken: string): Promise<scanListRet> {
-  //const resp1 = await fetch(settingsPath, new fetchOptions('scanap', authToken));
-  const resp1 = await fetchTimeOut(settingsPath, new fetchOptions('scanap', authToken))
+  const resp1 = await fetch(settingsPath, new fetchOptions('scanap', authToken));
+  //const resp1 = await fetchTimeOut(settingsPath, new fetchOptions('scanap', authToken))
   var ret = {} as scanListRet;
   ret.scanList = new Array();
   if (!resp1) {

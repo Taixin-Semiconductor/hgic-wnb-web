@@ -133,8 +133,6 @@
         errs++;
         break;        
       }
-      // sync r_keymgmt
-      settingReactive.value.wifi_r_keymgmt = settingReactive.value.wifi_keymgmt;
     }
     if (errs > 0)
       inputOK.value = false;
