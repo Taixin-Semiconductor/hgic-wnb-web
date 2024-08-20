@@ -1,8 +1,8 @@
 <script setup lang="ts">
-	import { ref } from 'vue';
+	import { ref, onUnmounted } from 'vue';
 	import { useI18n } from 'vue-i18n';
 	import { useDashboardStore } from '@/store';
-	import { logoutIn3s, intervalIDList } from '@/router';
+	import { logoutIn3s } from '@/router';
 	import { firmwareUpgrade, reboot, wnbPing, RET } from '@/wnbCom';
 	import msgPopupVue from '@/components/msgPopup.vue';
 	import { Icon } from '@vicons/utils';
@@ -27,19 +27,30 @@
 	const file = ref();
 
   // Check if auth timeout
-  intervalIDList.value.push(setInterval(async () => {
+  const interval = setInterval(async () => {
     const resp = await wnbPing(dashboardStore.authToken);
     if (resp === RET.AUTH_FAIL) {
       popAuthFail.value = true;
       logoutIn3s();
     }
-  }, 300000));
+  }, 30000);
+
+   onUnmounted(() => {
+    clearInterval(interval);
+  });
+
+  function reloadPage() {
+  	setTimeout(() => {
+  		// @ts-ignore
+  		window.Location.reload(true);
+  	}, 3000);
+  }
 
 	function uploadStatus(status: RET) {
 		if (status === RET.OK) {
 			popUploadSuccess.value = true;
 			reboot(dashboardStore.authToken);
-			logoutIn3s();
+			reloadPage();
 		} else if (status === RET.AUTH_FAIL) {
 			popAuthFail.value = true;
 			logoutIn3s();

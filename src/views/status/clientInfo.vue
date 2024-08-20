@@ -1,6 +1,6 @@
 <script setup lang="ts">
-	import { ref, onBeforeMount } from 'vue';
-  import { logoutIn3s, intervalIDList } from '@/router';
+	import { ref, onBeforeMount, onUnmounted } from 'vue';
+  import { logoutIn3s } from '@/router';
   import { useDashboardStore } from '@/store';
   import { clientList, type clientInfoClass, RET } from '@/wnbCom';
   import { useI18n } from 'vue-i18n';
@@ -47,7 +47,11 @@
   });
 
   // poll every minute
-  intervalIDList.value.push(setInterval(pollClientList, 60000));
+  const interval = setInterval(pollClientList, 60000);
+
+  onUnmounted(() => {
+    clearInterval(interval);
+  });
 
   function signalDisplay(rssi: number) {
     if(rssi > -50)

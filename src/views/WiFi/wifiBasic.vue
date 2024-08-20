@@ -1,10 +1,10 @@
 <script setup lang="ts">
-  import { ref, reactive, watch, computed, onBeforeMount } from 'vue';
+  import { ref, reactive, watch, computed, onBeforeMount, onUnmounted } from 'vue';
   import { useI18n } from 'vue-i18n';
   import { WIFI_MODE, KEY_MGMT, inputValidate, strObj, INPUT_CHECK, SELECT } from '@/utils';
   import { RET, wnbPing, loadPageData, type apInfoClass } from '@/wnbCom';
   import { useFormDataStore, useDashboardStore } from '@/store';
-  import { logoutIn3s, intervalIDList } from '@/router';
+  import { logoutIn3s } from '@/router';
   import msgPopupVue from '@/components/msgPopup.vue';
   import WiFiScanPopupVue from '@/components/WiFiScanPopup.vue';
   import saveApplyBtnVue from '@/components/saveApplyBtn.vue';
@@ -41,7 +41,7 @@
   });
 
   // Check if auth timeout
-  intervalIDList.value.push(setInterval(async () => {
+  const interval = setInterval(async () => {
     const resp = await wnbPing(dashboardStore.authToken);
     if (resp === RET.AUTH_FAIL) {
       popAuthFail.value = true;
@@ -49,7 +49,11 @@
     } else if (resp !== RET.OK) {
       popLoadFail.value = true;
     }
-  }, 300000));
+  }, 30000);
+
+  onUnmounted(() => {
+    clearInterval(interval);
+  });
 
   onBeforeMount(async () => await loadPageData(
     dashboardStore.authToken,

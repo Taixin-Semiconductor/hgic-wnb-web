@@ -1,8 +1,8 @@
 <script setup lang="ts">
-  import { ref, reactive, watch, onBeforeMount } from 'vue';
+  import { ref, reactive, watch, onBeforeMount, onUnmounted } from 'vue';
   import { useI18n } from 'vue-i18n';
   import { useDashboardStore, useFormDataStore } from '@/store';
-  import { logoutIn3s, intervalIDList } from '@/router';
+  import { logoutIn3s } from '@/router';
   import { reboot, loadDef, wnbPing, loadPageData, RET } from '@/wnbCom';
   import { inputValidate, INPUT_CHECK, strObj } from '@/utils';
   import msgPopupVue from '@/components/msgPopup.vue';
@@ -28,7 +28,7 @@
   const settingReactive = ref<deviceSettings>({} as deviceSettings);
 
   // Check if auth timeout
-  intervalIDList.value.push(setInterval(async () => {
+  const interval = setInterval(async () => {
     const resp = await wnbPing(dashboardStore.authToken);
     if (resp === RET.AUTH_FAIL) {
       popAuthFail.value = true;
@@ -36,7 +36,11 @@
     } else if (resp !== RET.OK) {
       popLoadFail.value = true;
     }
-  }, 300000));
+  }, 30000);
+
+  onUnmounted(() => {
+    clearInterval(interval);
+  });
 
   onBeforeMount(async () => loadPageData(
     dashboardStore.authToken,

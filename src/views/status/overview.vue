@@ -1,10 +1,10 @@
 <script setup lang="ts">
-  import { ref, computed, reactive, onBeforeMount } from 'vue';
+  import { ref, computed, reactive, onBeforeMount, onUnmounted } from 'vue';
   import { useI18n } from 'vue-i18n';
   import { getSettings, connStat, RET, type connStatClass } from '@/wnbCom';
   import { WIFI_MODE, KEY_MGMT, SELECT } from '@/utils';
   import { useDashboardStore } from '@/store';
-  import { logoutIn3s, intervalIDList } from '@/router';
+  import { logoutIn3s } from '@/router';
   import msgPopupVue from '@/components/msgPopup.vue';
   import { Icon } from '@vicons/utils';
   import {
@@ -65,10 +65,14 @@
   });
 
   // poll every minute
-  intervalIDList.value.push(setInterval(async () => {
+  const interval = setInterval(async () => {
     await getPollData();
     await pollConnState();
-  }, 30000));
+  }, 30000);
+
+  onUnmounted(() => {
+    clearInterval(interval);
+  });
 
   const ipMode = computed(() => {
     if (statusPoll.dhcpc_en === SELECT.ENABLE || statusPoll.wifi_mode === WIFI_MODE.APSTA)
