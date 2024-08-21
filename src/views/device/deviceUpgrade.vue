@@ -41,9 +41,8 @@
 
   function reloadPage() {
   	setTimeout(() => {
-  		// @ts-ignore
-  		window.Location.reload(true);
-  	}, 3000);
+  		location.reload();
+  	}, 5000);
   }
 
 	function uploadStatus(status: RET) {
@@ -115,7 +114,7 @@
 			"btnUpload": "Upload",
 			"confirmUpload": "Are you sure to upgrade??",
 			"uploadFail": "Upload firmware fail!!, please retry!!",
-			"uploadSuccess": "Upload successful!! Device will now reboot, back to login page in 3s",
+			"uploadSuccess": "Upload successful!! Device will now reboot!!",
 			"noFile": "No File selected!!"
 		},
 		"zhCN": {
@@ -126,7 +125,7 @@
 			"btnUpload": "上传",
 			"confirmUpload": "确认要更新固件??",
 			"uploadFail": "上传失败!!,请重试!!",
-			"uploadSuccess": "上传成功!!设备将会重启, 3秒后回到登录页面",
+			"uploadSuccess": "上传成功!!设备将会重启!!",
 			"noFile": "没有选择文件!!"
 		}
 	}
