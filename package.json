@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "codeql": "mkdirp ./codeql && codeql database create --overwrite --language=javascript-typescript --source-root ./src ./codeql/database && codeql database analyze --download ./codeql/database githubsecuritylab/codeql-javascript-queries --format=sarif-latest --output=./codeql/result.sarif"
   },
   "dependencies": {
     "normalize.css": "^8.0.1",
@@ -23,6 +24,7 @@
     "@vicons/utils": "^0.1.4",
     "@vitejs/plugin-vue": "^4.0.0",
     "lightningcss": "^1.22.1",
+    "mkdirp": "^3.0.1",
     "typescript": "5.0.2",
     "vite": "^4.0.0",
     "vite-plugin-compression": "^0.5.1",
