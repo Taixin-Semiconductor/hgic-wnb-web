@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vue-tsc && vite build",
     "preview": "vite preview",
-    "codeql": "mkdirp ./codeql && codeql database create --overwrite --language=javascript-typescript --source-root ./src ./codeql/database && codeql database analyze --download ./codeql/database githubsecuritylab/codeql-javascript-queries --format=sarif-latest --output=./codeql/result.sarif"
+    "codeql": "mkdirp ./codeql && codeql database create --overwrite --language=javascript-typescript --source-root ./src ./codeql/database && codeql database analyze --download  --format=sarif-latest --output=./codeql/result.sarif ./codeql/database codeql/javascript-queries githubsecuritylab/codeql-javascript-queries "
   },
   "dependencies": {
     "normalize.css": "^8.0.1",
