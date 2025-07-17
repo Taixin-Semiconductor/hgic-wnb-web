@@ -102,8 +102,12 @@
       showInputErrMsg.psk = '';
       break;
     case INPUT_CHECK.EMPTY:
-      showInputErrMsg.psk = tg('emptyInput');
-      errs++;
+      if (settingReactive.value.wifi_keymgmt === KEY_MGMT.PSK || settingReactive.value.wifi_keymgmt === KEY_MGMT.SAE) {
+        showInputErrMsg.psk = tg('emptyInput');
+        errs++;
+      } else {
+        showInputErrMsg.psk = '';
+      }
       break;
     case INPUT_CHECK.INVALID:
       showInputErrMsg.psk = tg('invalidInput');
@@ -129,8 +133,12 @@
         showInputErrMsg.rpsk = '';
         break;
       case INPUT_CHECK.EMPTY:
-        showInputErrMsg.rpsk = tg('emptyInput');
-        errs++;
+        if (settingReactive.value.wifi_r_keymgmt === KEY_MGMT.PSK) {
+          showInputErrMsg.rpsk = tg('emptyInput');
+          errs++;
+        } else {
+          showInputErrMsg.rpsk = '';
+        }
         break;
       case INPUT_CHECK.INVALID:
         showInputErrMsg.rpsk = tg('invalidInput');
@@ -145,8 +153,13 @@
   });
 
   function modeChange() {
+    // Reset WPA3 encrypt, only supported in STA mode
+    if (settingReactive.value.wifi_mode !== WIFI_MODE.STA)
+      if (settingReactive.value.wifi_keymgmt === KEY_MGMT.OWE || settingReactive.value.wifi_keymgmt === KEY_MGMT.SAE)
+        settingReactive.value.wifi_keymgmt = KEY_MGMT.NONE;
+    // Autofill repeater cfg
     if (settingReactive.value.wifi_mode === WIFI_MODE.APSTA) {
-      if (settingReactive.value.wifi_r_ssid.length === 0 || settingReactive.value.wifi_r_keymgmt.length === 0) {
+      if (settingReactive.value.wifi_r_ssid.length === 0 || settingReactive.value.wifi_r_keymgmt === '0') {
         settingReactive.value.wifi_r_ssid = settingReactive.value.wifi_ssid;
         settingReactive.value.wifi_r_keymgmt = settingReactive.value.wifi_keymgmt;
         if (settingReactive.value.wifi_keymgmt === KEY_MGMT.PSK)
@@ -229,6 +242,10 @@
             <select id="keymgmt" v-model="settingReactive.wifi_keymgmt">
               <option :value="KEY_MGMT.PSK">WPA-PSK</option>
               <option :value="KEY_MGMT.NONE">NONE</option>
+              <template v-if="settingReactive.wifi_mode === WIFI_MODE.STA">
+                <option :value="KEY_MGMT.SAE" v-if="dashboardStore.deviceConfig.saeEn">WPA3-SAE</option>
+                <option :value="KEY_MGMT.OWE" v-if="dashboardStore.deviceConfig.oweEn">WPA3-OWE</option>
+              </template>
             </select>
           </div>
           <div class="ctrl-group">

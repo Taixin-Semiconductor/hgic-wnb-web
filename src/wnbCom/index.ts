@@ -273,13 +273,17 @@ export class deviceConfigClass {
   noAdvWebCfg: boolean;
   noAPSTAmode: boolean;
   noWebAuth: boolean;
+  saeEn: boolean;
+  oweEn: boolean;
   constructor (cfgInitFlag: boolean,
     wifiMode: WIFI_MODE,
     sysAppDHCPD: boolean,
     fixWiFiMode: boolean,
     noAdvWebCfg: boolean,
     noAPSTAmode: boolean,
-    noWebAuth: boolean
+    noWebAuth: boolean,
+    saeEn: boolean,
+    oweEn: boolean
     ) {
     this.cfgInitFlag = cfgInitFlag;
     this.wifiMode = wifiMode;
@@ -288,6 +292,8 @@ export class deviceConfigClass {
     this.noAdvWebCfg = noAdvWebCfg;
     this.noAPSTAmode = noAPSTAmode;
     this.noWebAuth = noWebAuth;
+    this.saeEn = saeEn;
+    this.oweEn = oweEn;
   }
 }
 
@@ -303,7 +309,7 @@ export async function deviceConfig(authToken: string): Promise<deviceConfigRet> 
   if (resp.state === RET.OK) {
     if (resp.textStr.length === 0) {
       // No data, put some default value in
-      ret.deviceConfig = new deviceConfigClass(false, WIFI_MODE.AP, true, false, false, false, false);
+      ret.deviceConfig = new deviceConfigClass(false, WIFI_MODE.AP, true, false, false, false, false, false, false);
       return ret;
     }
     var deviceConfig = resp.textStr.split(US);
@@ -314,7 +320,9 @@ export async function deviceConfig(authToken: string): Promise<deviceConfigRet> 
       deviceConfig[3] === '1' ? true : false,
       deviceConfig[4] === '1' ? true : false,
       deviceConfig[5] === '1' ? true : false,
-      deviceConfig[6] === '1' ? true : false
+      deviceConfig[6] === '1' ? true : false,
+      deviceConfig[7] === '1' ? true : false,
+      deviceConfig[8] === '1' ? true : false
       );
   }
   return ret;

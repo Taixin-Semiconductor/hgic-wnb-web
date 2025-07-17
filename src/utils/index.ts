@@ -30,7 +30,9 @@ export const enum WIFI_MODE {
 export const enum KEY_MGMT {
   DISABLE = '0',
   PSK = '2',
-  NONE = '4'
+  NONE = '4',
+  SAE = '1024',
+  OWE = '4194304'
 }
 
 /**
