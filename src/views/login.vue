@@ -81,7 +81,7 @@
           <form v-on:submit.prevent="onSubmit">
             <div class="ctrl-group">
               <label for="webpasswd">{{t('webpasswd')}}</label>
-              <input type="password" id="webpasswd" v-model.trim="loginPasswd" @keyup.enter="loginAction" />
+              <input type="password" id="webpasswd" maxlength="32" v-model.trim="loginPasswd" @keyup.enter="loginAction" />
               <span class="msg-warn">{{msgWarn}}</span>
             </div>
           </form>
