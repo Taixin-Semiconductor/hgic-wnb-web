@@ -71,7 +71,8 @@ interface authorizationRet {
  */
 export async function authorization(passwd: string): Promise<authorizationRet> {
   const encoder = new TextEncoder();
-  const encodedPasswd = (encoder.encode(passwd) as unknown as Array<number>).map(e => e.toString(16)).join('');
+  var encodedPasswd = "";
+  (encoder.encode(passwd) as unknown as Array<number>).forEach(e => encodedPasswd += e.toString(16))
   //const resp = await fetch(authPath, new fetchOptions(encodedPasswd, ''));
   const resp = await fetchTimeOut(authPath, new fetchOptions(encodedPasswd, ''));
   var ret = {} as authorizationRet;
