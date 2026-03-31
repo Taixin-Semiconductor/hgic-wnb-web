@@ -1,8 +1,6 @@
 <script setup lang="ts">
-  import { computed, ref, watch } from 'vue';
+  import { computed, ref, watch, onMounted, onUnmounted } from 'vue';
   import { useI18n } from 'vue-i18n';
-  // @ts-ignore
-  import { useMq } from 'vue3-mq';
   import { fetchScanList, type apInfoClass, RET } from '@/wnbCom';
   import { useDashboardStore } from '@/store';
   import { Icon } from '@vicons/utils';
@@ -40,7 +38,6 @@
     useScope: 'local'
   });
 
-  const mq = useMq();
   const dashboardStore = useDashboardStore();
   const scanList = ref<apInfoClass[]>([]);
   const scanning = ref<boolean>(false);
@@ -75,12 +72,11 @@
       return 1;
   }
 
-  const bigScreen = computed(() => {
-    if (mq.current === 'xs' && mq.orientation !== 'landscape')
-      return false;
-    else
-      return true;
-  });
+  const mqQuery = window.matchMedia('(min-width: 576px), (orientation: landscape)');
+  const bigScreen = ref(mqQuery.matches);
+  const onMqChange = (e: MediaQueryListEvent) => { bigScreen.value = e.matches; };
+  onMounted(() => mqQuery.addEventListener('change', onMqChange));
+  onUnmounted(() => mqQuery.removeEventListener('change', onMqChange));
   
 </script>
 
