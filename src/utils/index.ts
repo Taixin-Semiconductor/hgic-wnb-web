@@ -260,6 +260,5 @@ export const inputValidate = {
  * @return {string}     encoded string
  */
 export function encodeSvg(svg: string): string {
-  // @ts-ignore
-    return svg.replaceAll('<', '%3C').replaceAll('>', '%3E').replaceAll('"', "'").replaceAll('#', '%23');
+    return svg.replace(/</g, '%3C').replace(/>/g, '%3E').replace(/"/g, "'").replace(/#/g, '%23');
 }

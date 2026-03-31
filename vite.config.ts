@@ -5,7 +5,6 @@ import VueI18nPlugin from '@intlify/unplugin-vue-i18n/vite';
 import svgLoader from 'vite-svg-loader';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 import viteCompression from 'vite-plugin-compression';
-import legacy from '@vitejs/plugin-legacy';
 
 const wnbLink = 'http://192.168.123.1';
 
@@ -24,12 +23,6 @@ export default defineConfig({
     svgLoader(),
     viteSingleFile(),
     viteCompression(),
-    legacy({
-      targets: ['fully supports es6-module'],
-      modernPolyfills: ['es.string.replace-all'],
-      polyfills: ['es.string.replace-all'],
-      renderLegacyChunks: false
-    })
     ],
   build: {
     emptyOutDir: true,
