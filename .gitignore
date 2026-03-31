@@ -29,3 +29,6 @@ codeql
 # Test File
 test.js
 src/assets/pure.css
+
+# Claude Code
+.claude/
