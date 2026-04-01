@@ -1,9 +1,9 @@
 <script setup lang="ts">
-	import { ref, onUnmounted } from 'vue';
+	import { ref } from 'vue';
 	import { useI18n } from 'vue-i18n';
 	import { useDashboardStore } from '@/store';
 	import { logoutIn3s } from '@/router';
-	import { firmwareUpgrade, reboot, wnbPing, RET } from '@/wnbCom';
+	import { firmwareUpgrade, reboot, RET } from '@/wnbCom';
 	import msgPopupVue from '@/components/msgPopup.vue';
 	import { Icon } from '@vicons/utils';
 	import { FileUploadOutlined } from '@vicons/material';
@@ -26,18 +26,6 @@
 	const progressDisplay = ref<number>(0);
 	const file = ref();
 
-  // Check if auth timeout
-  const interval = setInterval(async () => {
-    const resp = await wnbPing(dashboardStore.authToken);
-    if (resp === RET.AUTH_FAIL) {
-      popAuthFail.value = true;
-      logoutIn3s();
-    }
-  }, 30000);
-
-   onUnmounted(() => {
-    clearInterval(interval);
-  });
 
   function reloadPage() {
   	setTimeout(() => {

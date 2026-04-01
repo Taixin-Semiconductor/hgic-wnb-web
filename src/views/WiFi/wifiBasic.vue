@@ -1,8 +1,8 @@
 <script setup lang="ts">
-  import { ref, reactive, watch, computed, onBeforeMount, onUnmounted } from 'vue';
+  import { ref, reactive, watch, computed, onBeforeMount } from 'vue';
   import { useI18n } from 'vue-i18n';
   import { WIFI_MODE, KEY_MGMT, inputValidate, strObj, INPUT_CHECK, SELECT } from '@/utils';
-  import { RET, wnbPing, loadPageData, type apInfoClass } from '@/wnbCom';
+  import { loadPageData, type apInfoClass } from '@/wnbCom';
   import { useFormDataStore, useDashboardStore } from '@/store';
   import { logoutIn3s } from '@/router';
   import msgPopupVue from '@/components/msgPopup.vue';
@@ -38,21 +38,6 @@
     rssid: '',
     psk: '',
     rpsk: ''
-  });
-
-  // Check if auth timeout
-  const interval = setInterval(async () => {
-    const resp = await wnbPing(dashboardStore.authToken);
-    if (resp === RET.AUTH_FAIL) {
-      popAuthFail.value = true;
-      logoutIn3s();
-    } else if (resp !== RET.OK) {
-      popLoadFail.value = true;
-    }
-  }, 30000);
-
-  onUnmounted(() => {
-    clearInterval(interval);
   });
 
   onBeforeMount(async () => await loadPageData(

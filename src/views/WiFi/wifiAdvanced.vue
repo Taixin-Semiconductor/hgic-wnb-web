@@ -1,7 +1,7 @@
 <script setup lang="ts">
-  import { ref, computed, onBeforeMount, onUnmounted } from 'vue';
+  import { ref, computed, onBeforeMount } from 'vue';
   import { useI18n } from 'vue-i18n';
-  import { wnbPing, loadPageData, RET } from '@/wnbCom';
+  import { loadPageData } from '@/wnbCom';
   import { useDashboardStore, useFormDataStore } from '@/store';
   import { logoutIn3s } from '@/router';
   import msgPopupVue from '@/components/msgPopup.vue';
@@ -29,21 +29,6 @@
 
   const popAuthFail = ref<boolean>(false);
   const popLoadFail = ref<boolean>(false);
-
-  // Check if auth timeout
-  const interval = setInterval(async () => {
-    const resp = await wnbPing(dashboardStore.authToken);
-    if (resp === RET.AUTH_FAIL) {
-      popAuthFail.value = true;
-      logoutIn3s();
-    } else if (resp !== RET.OK) {
-      popLoadFail.value = true;
-    }
-  }, 300000);
-
-  onUnmounted(() => {
-    clearInterval(interval);
-  });
 
   onBeforeMount(async () => await loadPageData(
     dashboardStore.authToken,
