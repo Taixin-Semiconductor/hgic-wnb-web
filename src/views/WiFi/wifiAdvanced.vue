@@ -1,5 +1,6 @@
 <script setup lang="ts">
-  import { ref, computed, onBeforeMount } from 'vue';
+  import { ref, reactive, watch, computed, onBeforeMount } from 'vue';
+  import { inputValidate, INPUT_CHECK, strObj } from '@/utils';
   import { useI18n } from 'vue-i18n';
   import { loadPageData } from '@/wnbCom';
   import { useDashboardStore, useFormDataStore } from '@/store';
@@ -29,6 +30,13 @@
 
   const popAuthFail = ref<boolean>(false);
   const popLoadFail = ref<boolean>(false);
+  const inputOK = ref<boolean>(true);
+
+  const showInputErrMsg: strObj = reactive({
+    beaconInt: '',
+    dtim: '',
+    bssMaxIdle: ''
+  });
 
   onBeforeMount(async () => await loadPageData(
     dashboardStore.authToken,
@@ -75,7 +83,39 @@
     set(newVal) {
       settingReactive.value.wifi_bss_max_idle = newVal.toString();
     }
-  })
+  });
+
+   watch(settingReactive.value, () => {
+    var errs = 0;
+    switch (inputValidate.enforceNumberInputLimit(settingReactive.value.wifi_beaconint, 50, 1000)) {
+      case INPUT_CHECK.OK:
+        showInputErrMsg.beaconInt = '';
+        break
+      case INPUT_CHECK.INVALID:
+        showInputErrMsg.beaconInt = tg('invalidInput');
+        errs++
+        break
+    }
+    switch (inputValidate.enforceNumberInputLimit(settingReactive.value.wifi_dtim_period, 1, 255)) {
+      case INPUT_CHECK.OK:
+        showInputErrMsg.dtim = '';
+        break
+      case INPUT_CHECK.INVALID:
+        showInputErrMsg.dtim = tg('invalidInput');
+        errs++
+        break
+    }
+    switch (inputValidate.enforceNumberInputLimit(settingReactive.value.wifi_bss_max_idle, 1, 1000)) {
+      case INPUT_CHECK.OK:
+        showInputErrMsg.bssMaxIdle = '';
+        break
+      case INPUT_CHECK.INVALID:
+        showInputErrMsg.bssMaxIdle = tg('invalidInput');
+        errs++
+        break
+    }
+    inputOK.value = errs === 0;
+  });
 
 </script>
 
@@ -125,7 +165,7 @@
       </div>
     </fieldset>
   </form>
-  <saveApplyBtnVue which-settings="wifiAdvanced" :setting-reactive="settingReactive" input-checked></saveApplyBtnVue>
+  <saveApplyBtnVue which-settings="wifiAdvanced" :setting-reactive="settingReactive" :input-checked="inputOK"></saveApplyBtnVue>
 </div>
 <msgPopupVue v-model:pop="popAuthFail" mode="Logout">{{tg('authTMout')}}</msgPopupVue>
 <msgPopupVue v-model:pop="popLoadFail" mode="Alert">{{tg('pageLoadErr')}}</msgPopupVue>

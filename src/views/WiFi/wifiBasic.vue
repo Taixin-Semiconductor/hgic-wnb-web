@@ -131,10 +131,7 @@
         break;        
       }
     }
-    if (errs > 0)
-      inputOK.value = false;
-    else
-      inputOK.value = true;
+    inputOK.value = errs === 0;
   });
 
   function modeChange() {

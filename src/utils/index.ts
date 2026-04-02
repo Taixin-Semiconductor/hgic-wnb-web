@@ -244,6 +244,14 @@ function isHostname(hostname: string): INPUT_CHECK {
   }
 }
 
+function enforceNumberInputLimit(inputField: string, min: number, max: number): INPUT_CHECK {
+  if (parseInt(inputField) > max || parseInt(inputField) < min)
+    return INPUT_CHECK.INVALID;
+  else
+    return INPUT_CHECK.OK
+}
+
+
 export const inputValidate = {
   isSSID,
   isPSK,
@@ -251,7 +259,8 @@ export const inputValidate = {
   isPrivateIpv4,
   isNetmask,
   isMacAddr,
-  isHostname
+  isHostname,
+  enforceNumberInputLimit
 }
 
 /**
