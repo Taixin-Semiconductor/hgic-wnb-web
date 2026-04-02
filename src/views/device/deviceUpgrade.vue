@@ -21,6 +21,7 @@
 	const popAuthFail = ref<boolean>(false);
 	const popConfirmUpload = ref<boolean>(false);
 	const popNoFile = ref<boolean>(false);
+	const popInvalidFile = ref<boolean>(false);
 	const popUploadFail = ref<boolean>(false);
 	const popUploadSuccess = ref<boolean>(false);
 	const progressDisplay = ref<number>(0);
@@ -48,6 +49,10 @@
 
 	function uploadFirmware() {
 		if (file.value.files[0]) {
+			if (!file.value.files[0].name.toLowerCase().endsWith('.bin')) {
+				popInvalidFile.value = true;
+				return;
+			}
 			const resp = firmwareUpgrade(dashboardStore.authToken, file.value.files[0]);
 			resp.status = uploadStatus;
 			resp.progress = (progress: number) => {
@@ -90,6 +95,7 @@
 	<msgPopupVue mode="Alert" v-model:pop="popUploadFail">{{t('uploadFail')}}</msgPopupVue>
 	<msgPopupVue mode="Logout" v-model:pop="popUploadSuccess">{{t('uploadSuccess')}}</msgPopupVue>
 	<msgPopupVue mode="Alert" v-model:pop="popNoFile">{{t('noFile')}}</msgPopupVue>
+	<msgPopupVue mode="Alert" v-model:pop="popInvalidFile">{{t('invalidFile')}}</msgPopupVue>
 </template>
 
 <i18n lang="json">
@@ -102,8 +108,9 @@
 			"btnUpload": "Upload",
 			"confirmUpload": "Are you sure to upgrade??",
 			"uploadFail": "Upload firmware fail!!, please retry!!",
-			"uploadSuccess": "Upload successful!! Device will now reboot!!",
-			"noFile": "No File selected!!"
+			"uploadSuccess": "Upload successful!! Device will now reboot, back to login page in 3s",
+			"noFile": "No File selected!!",
+			"invalidFile": "Invalid file type!! Please select a .bin firmware file!!"
 		},
 		"zhCN": {
 			"header": "设备固件升级",
@@ -113,8 +120,9 @@
 			"btnUpload": "上传",
 			"confirmUpload": "确认要更新固件??",
 			"uploadFail": "上传失败!!,请重试!!",
-			"uploadSuccess": "上传成功!!设备将会重启!!",
-			"noFile": "没有选择文件!!"
+			"uploadSuccess": "上传成功!!设备将会重启, 3秒后回到登录页面",
+			"noFile": "没有选择文件!!",
+			"invalidFile": "文件类型无效!! 请选择 .bin 固件文件!!"
 		}
 	}
 </i18n>
