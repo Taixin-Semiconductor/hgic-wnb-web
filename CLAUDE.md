@@ -48,6 +48,10 @@ The output must be a single HTML file (via `vite-plugin-singlefile`) with legacy
 
 `@/*` maps to `./src/*` (configured in tsconfig.json and vite.config.ts).
 
+### LSP Integration
+
+LSP is available and working for this project. Use the LSP tool for code intelligence: `goToDefinition`, `findReferences`, `hover`, `documentSymbol`, `workspaceSymbol`, `goToImplementation`, `incomingCalls`, and `outgoingCalls`.
+
 ### Authentication
 
 HTTP header `Auth-Token` carries the session token. Passwords are hex-encoded before transmission. Token is persisted in `localStorage['authToken']`. Settings pages poll auth validity every 30 seconds.

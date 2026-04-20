@@ -32,3 +32,10 @@ src/assets/pure.css
 
 # Claude Code
 .claude/
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Bash crash dumps
+bash.exe.stackdump
